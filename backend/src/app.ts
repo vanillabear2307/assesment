@@ -2,6 +2,7 @@ import cors from 'cors';
 import express, { type Express, type Request, type Response } from 'express';
 import { NotFoundError } from './errors/app-error.js';
 import { errorHandler } from './middleware/error.middleware.js';
+import { authRouter } from './modules/auth/auth.routes.js';
 
 export function createApp(): Express {
   const app = express();
@@ -12,6 +13,8 @@ export function createApp(): Express {
   app.get('/api/health', (_req: Request, res: Response) => {
     res.status(200).json({ status: 'ok' });
   });
+
+  app.use('/api/auth', authRouter);
 
   app.use((_req, _res, next) => {
     next(new NotFoundError('Route not found'));
