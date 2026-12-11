@@ -78,6 +78,25 @@ describe('Bookings API (/api/events/:id/book, /api/bookings/me, /api/bookings/:i
       expect(meRes.status).toBe(401);
       expect(cancelRes.status).toBe(401);
     });
+
+    it('rejects admin users from booking tickets with 403 Forbidden without changing seats', async () => {
+      const admin = await createTestUser({ role: 'admin' });
+      const event = await insertEvent({ seatsAvailable: 10 });
+
+      const res = await request(app)
+        .post(`/api/events/${event.id}/book`)
+        .set('Authorization', `Bearer ${admin.token}`)
+        .send({ tickets: 2 });
+
+      expect(res.status).toBe(403);
+      expect(res.body.error).toEqual(expect.any(String));
+
+      const eventRow = await pool.query<{ seats_available: number }>(
+        'SELECT seats_available FROM events WHERE id = $1',
+        [event.id],
+      );
+      expect(eventRow.rows[0].seats_available).toBe(10);
+    });
   });
 
   describe('POST /api/events/:id/book', () => {

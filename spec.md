@@ -239,7 +239,8 @@ Event DTO shape:
   - Response: `200 { "message": "Event deleted" }`.
 
 #### Bookings (`/api/events/:id/book` and `/api/bookings/*` — All routes require `requireAuth`)
-- **`POST /api/events/:id/book`** (Auth, UUID param)
+- **`POST /api/events/:id/book`** (Standard `user` only via `requireUser`, UUID param)
+  - Rejects `admin` users (`403`).
   - Body: `{ tickets: integer >= 1 }`.
   - Runs inside `withTransaction` with `SELECT * FROM events WHERE id = $1 FOR UPDATE`.
   - Rejects missing event (`404`), `cancelled` event (`409`), started event (`409`), or `tickets > seats_available` (`409`).
@@ -295,7 +296,7 @@ Built with React 19, TypeScript, Vite 6, Tailwind CSS v4, and React Router v7. D
 
 ## 6. Automated Test Suite & Scripts
 
-Total passing automated tests: **66 tests across 11 test files** (52 backend + 14 frontend).
+Total passing automated tests: **67 tests across 11 test files** (53 backend + 14 frontend).
 
 ### Backend (`backend/vitest.config.ts`)
 Runs sequentially (`fileParallelism: false`) against `TEST_DATABASE_URL` with per-test `TRUNCATE TABLE refunds, bookings, events, users RESTART IDENTITY CASCADE`.
@@ -304,7 +305,7 @@ Runs sequentially (`fileParallelism: false`) against `TEST_DATABASE_URL` with pe
 - `tests/integration/auth.api.test.ts` — 9 tests (register, bcrypt hash, forced user role, duplicate `409`, login user/admin, invalid credentials `401`, validation `400`)
 - `tests/integration/events.api.test.ts` — 18 tests (auth/admin guards, CRUD, search `AND` filters, read-only `seatsAvailable`, past-date/cancelled `PUT` guards, `add-seats`, `cancel` with cascading booking cancellation & refunds, `DELETE` booking protection)
 - `tests/unit/bookings.pricing.test.ts` — 2 tests (cent-safe pricing & invalid input errors)
-- `tests/integration/bookings.api.test.ts` — 13 tests (auth guards, booking & seat decrement, validation `400`/`409`/`404`, historical `totalPrice`, `/bookings/me` with event status & refunds, owner-only cancel, double-cancel `409`, past-event cancel `409`)
+- `tests/integration/bookings.api.test.ts` — 14 tests (auth guards, admin `403` book rejection, booking & seat decrement, validation `400`/`409`/`404`, historical `totalPrice`, `/bookings/me` with event status & refunds, owner-only cancel, double-cancel `409`, past-event cancel `409`)
 - `tests/integration/bookings.concurrency.test.ts` — 1 test (5 concurrent 2-ticket bookings against 4 seats → 2 succeed, 3 return `409`, final `seats_available === 0`)
 
 ### Frontend (`frontend/vitest.config.ts`)

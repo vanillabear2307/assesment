@@ -49,16 +49,21 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction): v
   }
 }
 
-export function requireAdmin(req: Request, _res: Response, next: NextFunction): void {
-  if (!req.user) {
-    next(new UnauthorizedError('Authentication token is required'));
-    return;
-  }
+function requireRole(role: UserRole, message: string) {
+  return (req: Request, _res: Response, next: NextFunction): void => {
+    if (!req.user) {
+      next(new UnauthorizedError('Authentication token is required'));
+      return;
+    }
 
-  if (req.user.role !== 'admin') {
-    next(new ForbiddenError('Admin access required'));
-    return;
-  }
+    if (req.user.role !== role) {
+      next(new ForbiddenError(message));
+      return;
+    }
 
-  next();
+    next();
+  };
 }
+
+export const requireAdmin = requireRole('admin', 'Admin access required');
+export const requireUser = requireRole('user', 'Standard user account required to book tickets');

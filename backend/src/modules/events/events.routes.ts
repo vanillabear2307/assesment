@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAdmin, requireAuth } from '../../middleware/auth.middleware.js';
+import { requireAdmin, requireAuth, requireUser } from '../../middleware/auth.middleware.js';
 import { validate } from '../../middleware/validate.middleware.js';
 import { bookEventHandler } from '../bookings/bookings.controller.js';
 import { bookEventSchema } from '../bookings/bookings.schema.js';
@@ -32,6 +32,7 @@ eventsRouter.get('/search', validate(searchEventsQuerySchema, 'query'), searchEv
 eventsRouter.get('/:id', validate(eventIdParamSchema, 'params'), getEventHandler);
 eventsRouter.post(
   '/:id/book',
+  requireUser,
   validate(eventIdParamSchema, 'params'),
   validate(bookEventSchema),
   bookEventHandler,
