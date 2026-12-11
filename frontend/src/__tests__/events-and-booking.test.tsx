@@ -1,0 +1,240 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import App from '../App';
+
+const futureDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+const pastDate = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
+
+function seedSession(role: 'user' | 'admin' = 'user') {
+  localStorage.setItem('auth_token', `${role}-jwt`);
+  localStorage.setItem(
+    'auth_user',
+    JSON.stringify({
+      id: `${role}-1`,
+      name: role === 'admin' ? 'Admin User' : 'Regular User',
+      email: `${role}@example.com`,
+      role,
+    }),
+  );
+}
+
+describe('Events Dashboard, Search, Booking Preview, and Role-Based Admin UI', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.restoreAllMocks();
+  });
+
+  it('lists events, disables Book when sold out or started, and hides admin controls for regular users', async () => {
+    seedSession('user');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => [
+          {
+            id: 'e1',
+            eventCode: 'CON-1',
+            name: 'Rock Night',
+            venue: 'City Arena',
+            category: 'concert',
+            eventDate: futureDate,
+            ticketPrice: 40,
+            seatsAvailable: 10,
+            status: 'active',
+          },
+          {
+            id: 'e2',
+            eventCode: 'SOLDOUT-1',
+            name: 'Sold Out Gala',
+            venue: 'Grand Hall',
+            category: 'theatre',
+            eventDate: futureDate,
+            ticketPrice: 80,
+            seatsAvailable: 0,
+            status: 'active',
+          },
+          {
+            id: 'e3',
+            eventCode: 'PAST-1',
+            name: 'Past Match',
+            venue: 'Stadium',
+            category: 'sports',
+            eventDate: pastDate,
+            ticketPrice: 25,
+            seatsAvailable: 50,
+            status: 'active',
+          },
+        ],
+      }),
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText('Rock Night')).toBeInTheDocument();
+    expect(screen.getByText('Sold Out Gala')).toBeInTheDocument();
+    expect(screen.getByText('Past Match')).toBeInTheDocument();
+
+    const rockCard = screen.getByTestId('event-card-e1');
+    const soldOutCard = screen.getByTestId('event-card-e2');
+    const pastCard = screen.getByTestId('event-card-e3');
+
+    expect(within(rockCard).getByRole('button', { name: /book/i })).toBeEnabled();
+    expect(within(soldOutCard).getByRole('button', { name: /book|sold out/i })).toBeDisabled();
+    expect(within(pastCard).getByRole('button', { name: /book|started/i })).toBeDisabled();
+
+    // Admin controls must be hidden for regular users
+    expect(screen.queryByRole('button', { name: /create event/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /add seats/i })).not.toBeInTheDocument();
+  });
+
+  it('previews total price in the booking modal, books tickets, and refreshes seats', async () => {
+    const user = userEvent.setup();
+    seedSession('user');
+
+    const fetchMock = vi
+      .fn()
+      // Initial GET /api/events
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => [
+          {
+            id: 'e1',
+            eventCode: 'CON-1',
+            name: 'Rock Night',
+            venue: 'City Arena',
+            category: 'concert',
+            eventDate: futureDate,
+            ticketPrice: 40,
+            seatsAvailable: 10,
+            status: 'active',
+          },
+        ],
+      })
+      // POST /api/events/e1/book
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 201,
+        json: async () => ({
+          id: 'b1',
+          userId: 'user-1',
+          eventId: 'e1',
+          tickets: 3,
+          totalPrice: 120,
+          status: 'confirmed',
+          bookedAt: new Date().toISOString(),
+        }),
+      })
+      // Refresh GET /api/events
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => [
+          {
+            id: 'e1',
+            eventCode: 'CON-1',
+            name: 'Rock Night',
+            venue: 'City Arena',
+            category: 'concert',
+            eventDate: futureDate,
+            ticketPrice: 40,
+            seatsAvailable: 7,
+            status: 'active',
+          },
+        ],
+      });
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    const rockCard = await screen.findByTestId('event-card-e1');
+    await user.click(within(rockCard).getByRole('button', { name: /book/i }));
+
+    const qtyInput = await screen.findByLabelText(/tickets/i);
+    await user.clear(qtyInput);
+    await user.type(qtyInput, '3');
+
+    expect(screen.getByText(/₹120\.00/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /confirm booking/i }));
+
+    expect(await screen.findByText(/7 seats left/i)).toBeInTheDocument();
+  });
+
+  it('calls GET /api/events/search with query parameters when searching', async () => {
+    const user = userEvent.setup();
+    seedSession('user');
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => [] })
+      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => [] });
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    await screen.findByRole('heading', { name: /upcoming events/i });
+
+    await user.type(screen.getByPlaceholderText(/search by name/i), 'Jazz');
+    await user.click(screen.getByRole('button', { name: /search/i }));
+
+    expect(fetchMock).toHaveBeenLastCalledWith(
+      expect.stringContaining('/api/events/search?name=Jazz'),
+      expect.any(Object),
+    );
+  });
+
+  it('shows admin controls (Create Event, Add Seats, Cancel Event, Delete) for admin users', async () => {
+    seedSession('admin');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => [
+          {
+            id: 'e1',
+            eventCode: 'CON-1',
+            name: 'Rock Night',
+            venue: 'City Arena',
+            category: 'concert',
+            eventDate: futureDate,
+            ticketPrice: 40,
+            seatsAvailable: 10,
+            status: 'active',
+          },
+        ],
+      }),
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByRole('button', { name: /create event/i })).toBeInTheDocument();
+    const card = screen.getByTestId('event-card-e1');
+    expect(within(card).getByRole('button', { name: /edit/i })).toBeInTheDocument();
+    expect(within(card).getByRole('button', { name: /add seats/i })).toBeInTheDocument();
+    expect(within(card).getByRole('button', { name: /cancel event/i })).toBeInTheDocument();
+    expect(within(card).getByRole('button', { name: /delete/i })).toBeInTheDocument();
+  });
+});
