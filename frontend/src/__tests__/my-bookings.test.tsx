@@ -129,7 +129,7 @@ describe('My Bookings Page & Cancellation / Refund Display', () => {
 
     expect(within(refundedRow).getByText('Cancelled Festival')).toBeInTheDocument();
     expect(within(refundedRow).getByText(/event cancelled/i)).toBeInTheDocument();
-    expect(within(refundedRow).getByText(/₹80\.00/)).toBeInTheDocument();
+    expect(within(refundedRow).getByText(/refund processed.*₹80\.00/i)).toBeInTheDocument();
     expect(within(refundedRow).queryByRole('button', { name: /cancel booking/i })).not.toBeInTheDocument();
 
     // Cancel the active booking
