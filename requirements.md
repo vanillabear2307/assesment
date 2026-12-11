@@ -125,10 +125,9 @@ Used Google Antigravity to generate the initial boilerplate for the
 controller and service, then manually added validation logic.
 
 
-Co-authored-by: Google Antigravity <antigravity@users.noreply.github.com>"
+Co-authored-by: Google Antigravity <noreply@google.com>"
 ```
 
 - **README Documentation:** `README.md` must include a detailed section titled **My AI Usage** describing:
   - Which AI tools you used (e.g., GitHub Copilot, ChatGPT, Gemini, etc.).
   - How you used them (e.g., *"I used Gemini to brainstorm API endpoint structures,"* or *"I asked Copilot to generate unit tests for my service layer"*).
-check git status to see if .env and node modules are ignored and commit to main with message
