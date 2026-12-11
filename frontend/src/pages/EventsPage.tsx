@@ -6,6 +6,30 @@ import { EventFormModal } from '../components/EventFormModal';
 import { useAuth } from '../context/AuthContext';
 import type { EventItem, SearchEventParams } from '../types';
 
+const DEFAULT_CITIES = [
+  'Bengaluru',
+  'Chennai',
+  'Delhi',
+  'Hyderabad',
+  'Kolkata',
+  'Mumbai',
+  'Pune',
+];
+
+function extractCities(events: EventItem[]): string[] {
+  const citySet = new Set<string>(DEFAULT_CITIES);
+  for (const event of events) {
+    const parts = event.venue.split(',');
+    if (parts.length > 1) {
+      const city = parts[parts.length - 1].trim();
+      if (city) {
+        citySet.add(city);
+      }
+    }
+  }
+  return Array.from(citySet).sort((a, b) => a.localeCompare(b));
+}
+
 const emptyFilters: SearchEventParams = {
   name: '',
   venue: '',
@@ -20,6 +44,8 @@ export function EventsPage() {
   const { isAdmin } = useAuth();
 
   const [events, setEvents] = useState<EventItem[]>([]);
+  const [availableCities, setAvailableCities] = useState<string[]>(DEFAULT_CITIES);
+  const [selectedCity, setSelectedCity] = useState<string>('');
   const [filters, setFilters] = useState<SearchEventParams>(emptyFilters);
   const [activeFilters, setActiveFilters] = useState<SearchEventParams | null>(null);
   const [loading, setLoading] = useState(true);
@@ -37,6 +63,9 @@ export function EventsPage() {
     try {
       const data = searchParams ? await api.searchEvents(searchParams) : await api.listEvents();
       setEvents(data);
+      if (!searchParams) {
+        setAvailableCities(extractCities(data));
+      }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Failed to load events.');
     } finally {
@@ -54,7 +83,16 @@ export function EventsPage() {
     setActiveFilters(hasAnyFilter ? { ...filters } : null);
   }
 
+  function handleCityChange(city: string) {
+    setSelectedCity(city);
+    const nextFilters: SearchEventParams = { ...filters, venue: city };
+    setFilters(nextFilters);
+    const hasAnyFilter = Object.values(nextFilters).some((v) => v && v.trim() !== '');
+    setActiveFilters(hasAnyFilter ? nextFilters : null);
+  }
+
   function handleResetFilters() {
+    setSelectedCity('');
     setFilters(emptyFilters);
     setActiveFilters(null);
   }
@@ -111,7 +149,7 @@ export function EventsPage() {
         onSubmit={handleSearchSubmit}
         className="mt-6 rounded-xl bg-white p-4 border border-slate-200 shadow-xs space-y-3"
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <input
             type="text"
             placeholder="Search by name..."
@@ -119,11 +157,30 @@ export function EventsPage() {
             onChange={(e) => setFilters((f) => ({ ...f, name: e.target.value }))}
             className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
           />
+          <select
+            aria-label="Filter by city"
+            value={selectedCity}
+            onChange={(e) => handleCityChange(e.target.value)}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800"
+          >
+            <option value="">All Cities</option>
+            {availableCities.map((city) => (
+              <option key={city} value={city}>
+                {city}
+              </option>
+            ))}
+          </select>
           <input
             type="text"
             placeholder="Venue..."
             value={filters.venue ?? ''}
-            onChange={(e) => setFilters((f) => ({ ...f, venue: e.target.value }))}
+            onChange={(e) => {
+              const val = e.target.value;
+              setFilters((f) => ({ ...f, venue: val }));
+              if (!availableCities.includes(val)) {
+                setSelectedCity('');
+              }
+            }}
             className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
           />
           <input

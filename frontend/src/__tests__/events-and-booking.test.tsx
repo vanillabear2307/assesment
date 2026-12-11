@@ -237,4 +237,80 @@ describe('Events Dashboard, Search, Booking Preview, and Role-Based Admin UI', (
     expect(within(card).getByRole('button', { name: /cancel event/i })).toBeInTheDocument();
     expect(within(card).getByRole('button', { name: /delete/i })).toBeInTheDocument();
   });
+
+  it('filters events by selecting a city from the city dropdown', async () => {
+    const user = userEvent.setup();
+    seedSession('user');
+
+    const fetchMock = vi
+      .fn()
+      // Initial GET /api/events with multiple cities in venues
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => [
+          {
+            id: 'e-del',
+            eventCode: 'DEL-1',
+            name: 'Delhi Rock Night',
+            venue: 'Jawaharlal Nehru Stadium, Delhi',
+            category: 'concert',
+            eventDate: futureDate,
+            ticketPrice: 750,
+            seatsAvailable: 50,
+            status: 'active',
+          },
+          {
+            id: 'e-mum',
+            eventCode: 'MUM-1',
+            name: 'Mumbai Jazz Evening',
+            venue: 'NCPA Theatre, Mumbai',
+            category: 'concert',
+            eventDate: futureDate,
+            ticketPrice: 500,
+            seatsAvailable: 30,
+            status: 'active',
+          },
+        ],
+      })
+      // GET /api/events/search?venue=Mumbai
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => [
+          {
+            id: 'e-mum',
+            eventCode: 'MUM-1',
+            name: 'Mumbai Jazz Evening',
+            venue: 'NCPA Theatre, Mumbai',
+            category: 'concert',
+            eventDate: futureDate,
+            ticketPrice: 500,
+            seatsAvailable: 30,
+            status: 'active',
+          },
+        ],
+      });
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText('Delhi Rock Night')).toBeInTheDocument();
+    expect(screen.getByText('Mumbai Jazz Evening')).toBeInTheDocument();
+
+    const citySelect = screen.getByLabelText(/city/i);
+    await user.selectOptions(citySelect, 'Mumbai');
+
+    expect(fetchMock).toHaveBeenLastCalledWith(
+      expect.stringContaining('/api/events/search?venue=Mumbai'),
+      expect.any(Object),
+    );
+    expect(await screen.findByText('Mumbai Jazz Evening')).toBeInTheDocument();
+    expect(screen.queryByText('Delhi Rock Night')).not.toBeInTheDocument();
+  });
 });

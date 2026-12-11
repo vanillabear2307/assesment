@@ -273,7 +273,7 @@ Built with React 19, TypeScript, Vite 6, Tailwind CSS v4, and React Router v7. D
 - **`Navbar.tsx`**: Visible only when authenticated; shows brand (`EventTix`), `Events` and `My Bookings` nav links, user name, `Admin` badge (when `role === 'admin'`), and `Log out` button.
 - **`LoginPage.tsx` & `RegisterPage.tsx`**: Controlled forms with inline error banners and loading states.
 - **`EventsPage.tsx`**:
-  - Displays search/filter bar (`name`, `venue`, `category`, `minPrice`, `maxPrice`, `startDate`, `endDate`, `Search`, `Reset`).
+  - Displays search/filter bar (`name`, **City** dropdown — populated from default Indian cities + dynamically extracted event venue cities and triggering `GET /api/events/search?venue=<city>` immediately on change — `venue`, `category`, `minPrice`, `maxPrice`, `startDate`, `endDate`, `Search`, `Reset`).
   - Renders event cards (`data-testid="event-card-<id>"`) with category badge, event code, venue, localized date/time, `₹` ticket price, and remaining seats badge.
   - **Book** button is disabled with label `Sold Out`, `Started`, or `Cancelled` when unbookable; opens `BookingModal` when enabled.
   - When `isAdmin` is true, renders `Create Event` button in the header and `Edit`, `Add Seats`, `Cancel Event`, and `Delete` controls on each card (hidden for standard users).
@@ -289,7 +289,7 @@ Built with React 19, TypeScript, Vite 6, Tailwind CSS v4, and React Router v7. D
 
 ## 6. Automated Test Suite & Scripts
 
-Total passing automated tests: **62 tests across 10 test files** (52 backend + 10 frontend).
+Total passing automated tests: **63 tests across 10 test files** (52 backend + 11 frontend).
 
 ### Backend (`backend/vitest.config.ts`)
 Runs sequentially (`fileParallelism: false`) against `TEST_DATABASE_URL` with per-test `TRUNCATE TABLE refunds, bookings, events, users RESTART IDENTITY CASCADE`.
@@ -304,7 +304,7 @@ Runs sequentially (`fileParallelism: false`) against `TEST_DATABASE_URL` with pe
 ### Frontend (`frontend/vitest.config.ts`)
 Runs in `jsdom` with `@testing-library/react`, `@testing-library/user-event`, and mocked `fetch`.
 - `src/__tests__/auth.test.tsx` — 4 tests (unauthenticated redirect, login flow, `401` error display, register flow)
-- `src/__tests__/events-and-booking.test.tsx` — 4 tests (event list & disabled states, `₹` booking modal preview & seat refresh, search query params, role-gated admin controls)
+- `src/__tests__/events-and-booking.test.tsx` — 5 tests (event list & disabled states, `₹` booking modal preview & seat refresh, search query params, role-gated admin controls, and city dropdown filtering)
 - `src/__tests__/my-bookings.test.tsx` — 2 tests (booking statuses, `Event Cancelled` + `₹` refund display, conditional `Cancel Booking` action, unique Booking ID visibility, and scannable Venue Entry QR Pass modal)
 
 ### Available Commands
