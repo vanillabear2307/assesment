@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { requireAdmin, requireAuth } from '../../middleware/auth.middleware.js';
 import { validate } from '../../middleware/validate.middleware.js';
+import { bookEventHandler } from '../bookings/bookings.controller.js';
+import { bookEventSchema } from '../bookings/bookings.schema.js';
 import {
   addSeatsHandler,
   cancelEventHandler,
@@ -28,6 +30,12 @@ eventsRouter.use(requireAuth);
 eventsRouter.get('/', listEventsHandler);
 eventsRouter.get('/search', validate(searchEventsQuerySchema, 'query'), searchEventsHandler);
 eventsRouter.get('/:id', validate(eventIdParamSchema, 'params'), getEventHandler);
+eventsRouter.post(
+  '/:id/book',
+  validate(eventIdParamSchema, 'params'),
+  validate(bookEventSchema),
+  bookEventHandler,
+);
 
 // Admin-only write routes
 eventsRouter.post('/', requireAdmin, validate(createEventSchema), createEventHandler);
