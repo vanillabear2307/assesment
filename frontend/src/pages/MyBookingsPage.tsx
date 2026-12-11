@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, formatRupees } from '../api/client';
+import { EntryPassModal } from '../components/EntryPassModal';
 import type { UserBooking } from '../types';
 
 export function MyBookingsPage() {
   const [bookings, setBookings] = useState<UserBooking[]>([]);
   const [loading, setLoading] = useState(true);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [selectedPassBooking, setSelectedPassBooking] = useState<UserBooking | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const loadBookings = useCallback(async () => {
@@ -98,6 +100,10 @@ export function MyBookingsPage() {
                     <span className="font-semibold">{formatRupees(booking.totalPrice)}</span>
                   </p>
                   <p className="text-xs text-slate-500">
+                    Booking ID:{' '}
+                    <span className="font-mono text-slate-700 select-all">{booking.id}</span>
+                  </p>
+                  <p className="text-xs text-slate-500">
                     Booked on {new Date(booking.bookedAt).toLocaleString()}
                   </p>
 
@@ -111,19 +117,35 @@ export function MyBookingsPage() {
                 </div>
 
                 {canCancel && (
-                  <button
-                    type="button"
-                    disabled={cancellingId === booking.id}
-                    onClick={() => void handleCancel(booking.id)}
-                    className="px-4 py-2 text-sm font-semibold text-red-700 bg-red-50 hover:bg-red-100 disabled:opacity-50 rounded-lg cursor-pointer self-start sm:self-center"
-                  >
-                    {cancellingId === booking.id ? 'Cancelling...' : 'Cancel Booking'}
-                  </button>
+                  <div className="flex flex-wrap sm:flex-col gap-2 self-start sm:self-center">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedPassBooking(booking)}
+                      className="px-4 py-2 text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg cursor-pointer"
+                    >
+                      View Entry Pass
+                    </button>
+                    <button
+                      type="button"
+                      disabled={cancellingId === booking.id}
+                      onClick={() => void handleCancel(booking.id)}
+                      className="px-4 py-2 text-sm font-semibold text-red-700 bg-red-50 hover:bg-red-100 disabled:opacity-50 rounded-lg cursor-pointer"
+                    >
+                      {cancellingId === booking.id ? 'Cancelling...' : 'Cancel Booking'}
+                    </button>
+                  </div>
                 )}
               </article>
             );
           })}
         </div>
+      )}
+
+      {selectedPassBooking && (
+        <EntryPassModal
+          booking={selectedPassBooking}
+          onClose={() => setSelectedPassBooking(null)}
+        />
       )}
     </main>
   );
