@@ -51,13 +51,16 @@ assesment/
     ├── vitest.config.ts             # jsdom environment + @testing-library/jest-dom setup
     └── src/
         ├── main.tsx                 # BrowserRouter entry point
-        ├── App.tsx                  # AuthProvider, ProtectedRoute, PublicOnlyRoute, Routes
+        ├── App.tsx                  # ThemeProvider, LanguageProvider, AuthProvider, Routes
         ├── types.ts                 # Shared TypeScript DTO interfaces
         ├── api/client.ts            # Fetch client, Bearer token injection, 401 handler, formatRupees (₹)
-        ├── context/AuthContext.tsx  # localStorage-backed JWT/user state + logout
-        ├── components/              # Navbar, BookingModal, EventFormModal, AddSeatsModal, EntryPassModal
+        ├── context/
+        │   ├── AuthContext.tsx      # localStorage-backed JWT/user state + logout
+        │   ├── ThemeContext.tsx     # Light/dark theme state (app_theme, html.dark)
+        │   └── LanguageContext.tsx  # i18n state & dictionaries (en, hi, es; app_language)
+        ├── components/              # Navbar, Icons, BookingModal, EventFormModal, AddSeatsModal, EntryPassModal
         ├── pages/                   # LoginPage, RegisterPage, EventsPage, MyBookingsPage
-        └── __tests__/               # setup.ts, auth.test.tsx, events-and-booking.test.tsx, my-bookings.test.tsx
+        └── __tests__/               # setup.ts, auth, events-and-booking, my-bookings, theme-and-language
 ```
 
 ---
@@ -270,12 +273,15 @@ Built with React 19, TypeScript, Vite 6, Tailwind CSS v4, and React Router v7. D
   - `*` → redirects to `/`
 
 ### Pages & Components
-- **`Navbar.tsx`**: Visible only when authenticated; shows brand (`EventTix`), `Events` and `My Bookings` nav links, user name, `Admin` badge (when `role === 'admin'`), and `Log out` button.
-- **`LoginPage.tsx` & `RegisterPage.tsx`**: Controlled forms with inline error banners and loading states.
+- **`ThemeContext.tsx` & `LanguageContext.tsx`**:
+  - Class-based dark/light theme (`@custom-variant dark` in `index.css`) toggling `html.dark` and persisting `app_theme` in `localStorage`.
+  - Language switcher supporting English (`en`), Hindi (`hi`), and Spanish (`es`), persisting `app_language` in `localStorage` and updating `document.documentElement.lang`.
+- **`Navbar.tsx`**: Visible only when authenticated; shows brand (`EventTix`), `Events` and `My Bookings` nav links, language selector, dark/light theme toggle, user initials/name/email, `Admin` badge (when `role === 'admin'`), and `Log out` button.
+- **`LoginPage.tsx` & `RegisterPage.tsx`**: Split-screen showcase + form cards with theme toggle, language selector, translated copy, inline error banners, and loading states.
 - **`EventsPage.tsx`**:
-  - Displays search/filter bar (`name`, **City** dropdown — populated from default Indian cities + dynamically extracted event venue cities and triggering `GET /api/events/search?venue=<city>` immediately on change — `venue`, `category`, `minPrice`, `maxPrice`, `startDate`, `endDate`, `Search`, `Reset`).
-  - Renders event cards (`data-testid="event-card-<id>"`) with category badge, event code, venue, localized date/time, `₹` ticket price, and remaining seats badge.
-  - **Book** button is disabled with label `Sold Out`, `Started`, or `Cancelled` when unbookable; opens `BookingModal` when enabled.
+  - Displays hero banner and floating search/filter bar (`name`, **City** dropdown — populated from default Indian cities + dynamically extracted event venue cities and triggering `GET /api/events/search?venue=<city>` immediately on change — `venue`, `category`, `minPrice`, `maxPrice`, `startDate`, `endDate`, `Search`, `Reset`).
+  - Renders category-themed event cards (`data-testid="event-card-<id>"`) with category badge, event code, calendar chip, venue, localized date/time, `₹` ticket price, and remaining seats badge.
+  - **Book** button is hidden when logged in as `admin`; for standard users it is disabled with label `Sold Out`, `Started`, or `Cancelled` when unbookable, and opens `BookingModal` when enabled.
   - When `isAdmin` is true, renders `Create Event` button in the header and `Edit`, `Add Seats`, `Cancel Event`, and `Delete` controls on each card (hidden for standard users).
 - **`BookingModal.tsx`**: Quantity input (`1` to `event.seatsAvailable`), live `₹` total price preview, submits `POST /api/events/:id/book`, and refreshes the event list.
 - **`EventFormModal.tsx`**: Dual-mode create/edit modal for Admins; omits `seatsAvailable` when editing (matching backend read-only rule).
@@ -289,7 +295,7 @@ Built with React 19, TypeScript, Vite 6, Tailwind CSS v4, and React Router v7. D
 
 ## 6. Automated Test Suite & Scripts
 
-Total passing automated tests: **63 tests across 10 test files** (52 backend + 11 frontend).
+Total passing automated tests: **66 tests across 11 test files** (52 backend + 14 frontend).
 
 ### Backend (`backend/vitest.config.ts`)
 Runs sequentially (`fileParallelism: false`) against `TEST_DATABASE_URL` with per-test `TRUNCATE TABLE refunds, bookings, events, users RESTART IDENTITY CASCADE`.
@@ -304,8 +310,9 @@ Runs sequentially (`fileParallelism: false`) against `TEST_DATABASE_URL` with pe
 ### Frontend (`frontend/vitest.config.ts`)
 Runs in `jsdom` with `@testing-library/react`, `@testing-library/user-event`, and mocked `fetch`.
 - `src/__tests__/auth.test.tsx` — 4 tests (unauthenticated redirect, login flow, `401` error display, register flow)
-- `src/__tests__/events-and-booking.test.tsx` — 5 tests (event list & disabled states, `₹` booking modal preview & seat refresh, search query params, role-gated admin controls, and city dropdown filtering)
+- `src/__tests__/events-and-booking.test.tsx` — 6 tests (event list & disabled states, `₹` booking modal preview & seat refresh, search query params, role-gated admin controls, hiding `Book` button for admins, and city dropdown filtering)
 - `src/__tests__/my-bookings.test.tsx` — 2 tests (booking statuses, `Event Cancelled` + `₹` refund display, conditional `Cancel Booking` action, unique Booking ID visibility, and scannable Venue Entry QR Pass modal)
+- `src/__tests__/theme-and-language.test.tsx` — 2 tests (dark/light theme toggle + `localStorage` persistence, English/Hindi/Spanish language switching + `localStorage` persistence)
 
 ### Available Commands
 | Scope | Command | Purpose |

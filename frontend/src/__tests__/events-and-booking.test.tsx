@@ -238,6 +238,40 @@ describe('Events Dashboard, Search, Booking Preview, and Role-Based Admin UI', (
     expect(within(card).getByRole('button', { name: /delete/i })).toBeInTheDocument();
   });
 
+  it('does not show a Book ticket button on event cards when logged in as an admin', async () => {
+    seedSession('admin');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => [
+          {
+            id: 'e1',
+            eventCode: 'CON-1',
+            name: 'Rock Night',
+            venue: 'City Arena, Mumbai',
+            category: 'concert',
+            eventDate: futureDate,
+            ticketPrice: 40,
+            seatsAvailable: 10,
+            status: 'active',
+          },
+        ],
+      }),
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    const card = await screen.findByTestId('event-card-e1');
+    expect(within(card).queryByRole('button', { name: /book/i })).not.toBeInTheDocument();
+    expect(within(card).getByRole('button', { name: /edit/i })).toBeInTheDocument();
+  });
+
   it('filters events by selecting a city from the city dropdown', async () => {
     const user = userEvent.setup();
     seedSession('user');
