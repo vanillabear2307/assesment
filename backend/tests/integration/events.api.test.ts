@@ -354,6 +354,25 @@ describe('Events API (/api/events)', () => {
 
       expect(res.status).toBe(409);
     });
+
+    it('rejects moving eventDate to the past (400) and rejects updating a cancelled event (409)', async () => {
+      const admin = await createTestUser({ role: 'admin' });
+      const activeEvent = await insertEventRow({ eventCode: 'ACT-1' });
+      const cancelledEvent = await insertEventRow({ eventCode: 'CAN-1', status: 'cancelled' });
+
+      const pastDateRes = await request(app)
+        .put(`/api/events/${activeEvent.id}`)
+        .set('Authorization', `Bearer ${admin.token}`)
+        .send({ eventDate: pastIso(2) });
+
+      const cancelledRes = await request(app)
+        .put(`/api/events/${cancelledEvent.id}`)
+        .set('Authorization', `Bearer ${admin.token}`)
+        .send({ name: 'Should Not Update' });
+
+      expect(pastDateRes.status).toBe(400);
+      expect(cancelledRes.status).toBe(409);
+    });
   });
 
   describe('POST /api/events/:id/add-seats (Admin)', () => {
