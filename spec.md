@@ -278,10 +278,10 @@ Built with React 19, TypeScript, Vite 6, Tailwind CSS v4, and React Router v7. D
   - Class-based dark/light theme (`@custom-variant dark` in `index.css`) toggling `html.dark` and persisting `app_theme` in `localStorage`.
   - Language switcher supporting English (`en`), Hindi (`hi`), and Spanish (`es`), persisting `app_language` in `localStorage` and updating `document.documentElement.lang`.
 - **`Navbar.tsx`**: Visible only when authenticated; shows brand (`EventTix`), `Events` and `My Bookings` nav links, language selector, dark/light theme toggle, user initials/name/email, `Admin` badge (when `role === 'admin'`), and `Log out` button.
-- **`AuthLayout.tsx`, `LoginPage.tsx` & `RegisterPage.tsx`**: Shared split-screen showcase + form card (`AuthLayout`) with theme toggle, language selector, translated copy, inline error banners, and loading states.
+- **`AuthLayout.tsx`, `LoginPage.tsx` & `RegisterPage.tsx`**: Shared split-screen showcase + form card (`AuthLayout`) with theme toggle, language selector, translated copy, inline error banners, loading states, and a localized Demo Accounts quick-fill box on `LoginPage` (Admin, User Alice, User Charlie Empty State).
 - **`EventsPage.tsx` & `EventCard.tsx`**:
-  - Displays hero banner (with localized `events shown` and `seats available` pills) and floating search/filter bar (`name`, **City** dropdown — populated from default Indian cities + dynamically extracted event venue cities, localized via `t.events.cities` with fallback to raw city name while keeping canonical English values for `GET /api/events/search?venue=<city>` — `venue`, `category`, `minPrice`, `maxPrice`, `startDate`, `endDate`, `Search`, `Reset`).
-  - Renders category-themed `EventCard` items (`data-testid="event-card-<id>"`) with category badge, event code, calendar chip, venue, localized date/time, `₹` ticket price (`Free` localized), and remaining seats badge.
+  - Displays hero banner (with localized `events shown` and `seats available` pills) and floating search/filter bar (row 1: `name`, `appearance-none` **City** dropdown with right chevron — populated from default Indian cities + dynamically extracted event venue cities, localized via `t.events.cities` with fallback to raw city name while keeping canonical English values for `GET /api/events/search?venue=<city>` — `venue`, `category`; row 2: `startDate`, `endDate`, `minPrice`, `maxPrice`, `Reset`, `Search`).
+  - Renders category-themed `EventCard` items (`data-testid="event-card-<id>"`) with localized category badge (`concert`, `conference`, `sports`, `theatre`), high-contrast dark-pill event code, locale-formatted calendar chip and date/time, `₹` ticket price (`Free` localized), and remaining seats badge.
   - **Book** button is hidden when logged in as `admin`; for standard users it is disabled with label `Sold Out`, `Started`, or `Cancelled` when unbookable, and opens `BookingModal` when enabled.
   - When `isAdmin` is true, renders `Create Event` button in the header and `Edit`, `Add Seats`, `Cancel Event` (with `window.confirm`), and `Delete` (with `window.confirm`) controls on each card (hidden for standard users).
 - **`BookingModal.tsx`**: Quantity input (`1` to `event.seatsAvailable`), live `₹` total price preview, submits `POST /api/events/:id/book`, and refreshes the event list.
@@ -296,7 +296,7 @@ Built with React 19, TypeScript, Vite 6, Tailwind CSS v4, and React Router v7. D
 
 ## 6. Automated Test Suite & Scripts
 
-Total passing automated tests: **70 tests across 11 test files** (53 backend + 17 frontend).
+Total passing automated tests: **73 tests across 11 test files** (53 backend + 20 frontend).
 
 ### Backend (`backend/vitest.config.ts`)
 Runs sequentially (`fileParallelism: false`) against `TEST_DATABASE_URL` with per-test `TRUNCATE TABLE refunds, bookings, events, users RESTART IDENTITY CASCADE`.
@@ -310,10 +310,10 @@ Runs sequentially (`fileParallelism: false`) against `TEST_DATABASE_URL` with pe
 
 ### Frontend (`frontend/vitest.config.ts`)
 Runs in `jsdom` with `@testing-library/react`, `@testing-library/user-event`, and mocked `fetch`.
-- `src/__tests__/auth.test.tsx` — 4 tests (unauthenticated redirect, login flow, `401` error display, register flow)
-- `src/__tests__/events-and-booking.test.tsx` — 7 tests (event list & disabled states, `₹` booking modal preview & seat refresh, search query params, role-gated admin controls, hiding `Book` button for admins, city dropdown filtering, and `window.confirm` checks on admin cancel/delete)
+- `src/__tests__/auth.test.tsx` — 5 tests (unauthenticated redirect, login flow, `401` error display, register flow, and demo accounts quick-fill buttons)
+- `src/__tests__/events-and-booking.test.tsx` — 8 tests (event list & disabled states, `₹` booking modal preview & seat refresh, search query params, role-gated admin controls, hiding `Book` button for admins, city dropdown filtering, `window.confirm` checks on admin cancel/delete, and UI layout/contrast checks for city select, event code pill, and second-row price inputs)
 - `src/__tests__/my-bookings.test.tsx` — 2 tests (booking statuses, `Event Cancelled` + `₹` refund display, conditional `Cancel Booking` action with `window.confirm`, unique Booking ID visibility, and scannable Venue Entry QR Pass modal)
-- `src/__tests__/theme-and-language.test.tsx` — 4 tests (dark/light theme toggle + `localStorage` persistence, English/Hindi/Spanish language switching + `localStorage` persistence, localized city dropdown + active city badge with raw-name fallback and canonical search values, and translated hero pills, `Free` label, and My Bookings summary pills)
+- `src/__tests__/theme-and-language.test.tsx` — 5 tests (dark/light theme toggle + `localStorage` persistence, English/Hindi/Spanish language switching + `localStorage` persistence, localized city dropdown + active city badge with raw-name fallback and canonical search values, translated hero pills/`Free` label/My Bookings summary pills, and localized category pills + locale-formatted card month chips)
 
 ### Available Commands
 | Scope | Command | Purpose |

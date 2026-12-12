@@ -7,6 +7,7 @@ import { EventFormModal } from '../components/EventFormModal';
 import {
   AlertCircleIcon,
   CheckIcon,
+  ChevronDownIcon,
   MapPinIcon,
   PlusIcon,
   SearchIcon,
@@ -205,7 +206,7 @@ export function EventsPage() {
           onSubmit={handleSearchSubmit}
           className="-mt-8 relative z-10 rounded-2xl bg-white dark:bg-slate-900 p-4 sm:p-5 border border-slate-200/90 dark:border-slate-800 shadow-lg shadow-slate-200/60 dark:shadow-black/30 space-y-3.5 transition-colors"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="relative">
               <SearchIcon className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               <input
@@ -223,7 +224,7 @@ export function EventsPage() {
                 aria-label="Filter by city"
                 value={selectedCity}
                 onChange={(e) => handleCityChange(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800 pl-9 pr-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 transition-all cursor-pointer"
+                className="w-full appearance-none rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800 pl-9 pr-9 py-2 text-sm text-slate-800 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 transition-all cursor-pointer"
               >
                 <option value="">{t.events.allCities}</option>
                 {availableCities.map((city) => (
@@ -232,6 +233,10 @@ export function EventsPage() {
                   </option>
                 ))}
               </select>
+              <ChevronDownIcon
+                data-testid="city-select-chevron"
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400"
+              />
             </div>
 
             <input
@@ -255,28 +260,12 @@ export function EventsPage() {
               onChange={(e) => setFilters((f) => ({ ...f, category: e.target.value }))}
               className="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 transition-all"
             />
-
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                type="number"
-                min={0}
-                placeholder={t.events.minPricePlaceholder}
-                value={filters.minPrice ?? ''}
-                onChange={(e) => setFilters((f) => ({ ...f, minPrice: e.target.value }))}
-                className="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 transition-all"
-              />
-              <input
-                type="number"
-                min={0}
-                placeholder={t.events.maxPricePlaceholder}
-                value={filters.maxPrice ?? ''}
-                onChange={(e) => setFilters((f) => ({ ...f, maxPrice: e.target.value }))}
-                className="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 transition-all"
-              />
-            </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-slate-100 dark:border-slate-800">
+          <div
+            data-testid="secondary-filter-row"
+            className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800"
+          >
             <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600 dark:text-slate-400">
               <label className="flex items-center gap-1.5">
                 <span>{t.events.from}</span>
@@ -284,7 +273,7 @@ export function EventsPage() {
                   type="date"
                   value={filters.startDate ?? ''}
                   onChange={(e) => setFilters((f) => ({ ...f, startDate: e.target.value }))}
-                  className="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800 px-2.5 py-1 text-sm text-slate-800 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-800 focus:border-indigo-500 focus:outline-none"
+                  className="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800 px-2.5 py-1.5 text-sm text-slate-800 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-800 focus:border-indigo-500 focus:outline-none"
                 />
               </label>
               <label className="flex items-center gap-1.5">
@@ -293,9 +282,27 @@ export function EventsPage() {
                   type="date"
                   value={filters.endDate ?? ''}
                   onChange={(e) => setFilters((f) => ({ ...f, endDate: e.target.value }))}
-                  className="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800 px-2.5 py-1 text-sm text-slate-800 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-800 focus:border-indigo-500 focus:outline-none"
+                  className="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800 px-2.5 py-1.5 text-sm text-slate-800 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-800 focus:border-indigo-500 focus:outline-none"
                 />
               </label>
+              <div className="flex items-center gap-2">
+                <input
+                  type="number"
+                  min={0}
+                  placeholder={t.events.minPricePlaceholder}
+                  value={filters.minPrice ?? ''}
+                  onChange={(e) => setFilters((f) => ({ ...f, minPrice: e.target.value }))}
+                  className="w-28 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800 px-3 py-1.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 transition-all"
+                />
+                <input
+                  type="number"
+                  min={0}
+                  placeholder={t.events.maxPricePlaceholder}
+                  value={filters.maxPrice ?? ''}
+                  onChange={(e) => setFilters((f) => ({ ...f, maxPrice: e.target.value }))}
+                  className="w-28 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800 px-3 py-1.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 transition-all"
+                />
+              </div>
             </div>
 
             <div className="flex items-center gap-2">

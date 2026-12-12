@@ -100,6 +100,45 @@ export function LoginPage() {
           {submitting ? t.auth.signingIn : t.auth.signInButton}
         </button>
       </form>
+
+      {/* Demo Accounts Quick-Fill Box */}
+      <div className="mt-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50 p-3.5">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          {t.auth.demoTitle}
+        </p>
+        <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setEmail('admin@example.com');
+              setPassword('AdminPassword123!');
+            }}
+            className="px-2.5 py-2 text-xs font-semibold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/60 border border-amber-200/80 dark:border-amber-900 rounded-lg transition-colors cursor-pointer"
+          >
+            {t.auth.demoAdmin}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setEmail('alice@example.com');
+              setPassword('UserPassword123!');
+            }}
+            className="px-2.5 py-2 text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 border border-indigo-200/80 dark:border-indigo-900 rounded-lg transition-colors cursor-pointer"
+          >
+            {t.auth.demoAlice}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setEmail('charlie@example.com');
+              setPassword('UserPassword123!');
+            }}
+            className="px-2.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg transition-colors cursor-pointer"
+          >
+            {t.auth.demoCharlie}
+          </button>
+        </div>
+      </div>
     </AuthLayout>
   );
 }

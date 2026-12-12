@@ -265,4 +265,94 @@ describe('Theme Toggle (Dark/Light) and Language Switcher', () => {
     expect(screen.getByText('0 पुष्ट')).toBeInTheDocument();
     expect(screen.getByText('0 रद्द')).toBeInTheDocument();
   });
+
+  it('translates category pills and formats card month chip using the active language locale', async () => {
+    const user = userEvent.setup();
+    seedUserSession();
+    const marchEventIso = '2027-03-15T14:00:00.000Z';
+    const marchDate = new Date(marchEventIso);
+    const expectedHiMonth = marchDate.toLocaleString('hi-IN', { month: 'short' });
+    const expectedEsMonth = marchDate.toLocaleString('es-ES', { month: 'short' });
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => [
+          {
+            id: 'e-con',
+            eventCode: 'CON-1',
+            name: 'Indie Night',
+            venue: 'Arena, Delhi',
+            category: 'concert',
+            eventDate: marchEventIso,
+            ticketPrice: 500,
+            seatsAvailable: 20,
+            status: 'active',
+          },
+          {
+            id: 'e-conf',
+            eventCode: 'CONF-1',
+            name: 'Dev Summit',
+            venue: 'BIEC, Bengaluru',
+            category: 'conference',
+            eventDate: marchEventIso,
+            ticketPrice: 1000,
+            seatsAvailable: 30,
+            status: 'active',
+          },
+          {
+            id: 'e-spo',
+            eventCode: 'SPO-1',
+            name: 'City Derby',
+            venue: 'Stadium, Mumbai',
+            category: 'sports',
+            eventDate: marchEventIso,
+            ticketPrice: 800,
+            seatsAvailable: 40,
+            status: 'active',
+          },
+          {
+            id: 'e-the',
+            eventCode: 'THE-1',
+            name: 'Classical Play',
+            venue: 'Academy, Chennai',
+            category: 'theatre',
+            eventDate: marchEventIso,
+            ticketPrice: 400,
+            seatsAvailable: 15,
+            status: 'active',
+          },
+        ],
+      }),
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    const conCard = await screen.findByTestId('event-card-e-con');
+    expect(within(conCard).getByText('concert')).toBeInTheDocument();
+    expect(within(conCard).getByText(marchDate.toLocaleString('en-US', { month: 'short' }))).toBeInTheDocument();
+
+    const langSelect = screen.getByLabelText(/language/i);
+    await user.selectOptions(langSelect, 'hi');
+
+    expect(within(conCard).getByText('कॉन्सर्ट')).toBeInTheDocument();
+    expect(within(screen.getByTestId('event-card-e-conf')).getByText('सम्मेलन')).toBeInTheDocument();
+    expect(within(screen.getByTestId('event-card-e-spo')).getByText('खेल')).toBeInTheDocument();
+    expect(within(screen.getByTestId('event-card-e-the')).getByText('थिएटर')).toBeInTheDocument();
+    expect(within(conCard).getByText(expectedHiMonth)).toBeInTheDocument();
+
+    await user.selectOptions(langSelect, 'es');
+
+    expect(within(conCard).getByText('concierto')).toBeInTheDocument();
+    expect(within(screen.getByTestId('event-card-e-conf')).getByText('conferencia')).toBeInTheDocument();
+    expect(within(screen.getByTestId('event-card-e-spo')).getByText('deportes')).toBeInTheDocument();
+    expect(within(screen.getByTestId('event-card-e-the')).getByText('teatro')).toBeInTheDocument();
+    expect(within(conCard).getByText(expectedEsMonth)).toBeInTheDocument();
+  });
 });

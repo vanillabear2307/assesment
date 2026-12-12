@@ -65,7 +65,7 @@ export function EventCard({
   onCancelEvent,
   onDeleteEvent,
 }: EventCardProps) {
-  const { t } = useLanguage();
+  const { locale, t } = useLanguage();
 
   const eventDateObj = new Date(event.eventDate);
   const hasStarted = eventDateObj.getTime() <= Date.now();
@@ -83,7 +83,8 @@ export function EventCard({
         : t.events.book;
 
   const theme = getCategoryTheme(event.category);
-  const monthShort = eventDateObj.toLocaleString('en-US', { month: 'short' });
+  const categoryLabel = t.events.categories[event.category.toLowerCase()] ?? event.category;
+  const monthShort = eventDateObj.toLocaleString(locale, { month: 'short' });
   const dayNum = eventDateObj.getDate();
 
   return (
@@ -100,9 +101,11 @@ export function EventCard({
             <span
               className={`inline-block px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full border backdrop-blur-xs ${theme.pill}`}
             >
-              {event.category}
+              {categoryLabel}
             </span>
-            <p className="text-[11px] font-mono text-white/80 truncate">{event.eventCode}</p>
+            <p className="inline-block px-2 py-0.5 rounded-md bg-slate-950/35 text-[11px] font-mono font-medium text-white backdrop-blur-xs truncate max-w-full">
+              {event.eventCode}
+            </p>
           </div>
 
           <div className="shrink-0 rounded-xl bg-white/95 dark:bg-slate-900/95 text-slate-900 dark:text-white px-2.5 py-1.5 text-center shadow-sm min-w-[3.25rem]">
@@ -126,7 +129,7 @@ export function EventCard({
             </p>
             <p className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
               <CalendarIcon className="h-4 w-4 text-slate-400 shrink-0" />
-              <span>{eventDateObj.toLocaleString()}</span>
+              <span>{eventDateObj.toLocaleString(locale)}</span>
             </p>
           </div>
 

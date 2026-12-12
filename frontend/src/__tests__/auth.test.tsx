@@ -125,4 +125,32 @@ describe('Frontend Authentication & Route Protection', () => {
       expect.objectContaining({ method: 'POST' }),
     );
   });
+
+  it('fills demo credentials when clicking Admin and User Alice quick-fill buttons without breaking Sign In button query', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    const emailInput = screen.getByLabelText(/email/i) as HTMLInputElement;
+    const passwordInput = screen.getByLabelText(/password/i) as HTMLInputElement;
+
+    // Ensure the Sign In button query stays unique
+    expect(screen.getByRole('button', { name: /sign in|log in/i })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /demo admin/i }));
+    expect(emailInput.value).toBe('admin@example.com');
+    expect(passwordInput.value).toBe('AdminPassword123!');
+
+    await user.click(screen.getByRole('button', { name: /user alice/i }));
+    expect(emailInput.value).toBe('alice@example.com');
+    expect(passwordInput.value).toBe('UserPassword123!');
+
+    await user.click(screen.getByRole('button', { name: /user charlie/i }));
+    expect(emailInput.value).toBe('charlie@example.com');
+    expect(passwordInput.value).toBe('UserPassword123!');
+  });
 });

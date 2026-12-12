@@ -405,4 +405,47 @@ describe('Events Dashboard, Search, Booking Preview, and Role-Based Admin UI', (
       expect.objectContaining({ method: 'DELETE' }),
     );
   });
+
+  it('renders custom-styled city select with appearance-none, high-contrast event code pill, and price inputs in the second filter row', async () => {
+    seedSession('user');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => [
+          {
+            id: 'e1',
+            eventCode: 'CON-1',
+            name: 'Rock Night',
+            venue: 'City Arena, Mumbai',
+            category: 'concert',
+            eventDate: futureDate,
+            ticketPrice: 40,
+            seatsAvailable: 10,
+            status: 'active',
+          },
+        ],
+      }),
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    const card = await screen.findByTestId('event-card-e1');
+    const codeBadge = within(card).getByText('CON-1');
+    expect(codeBadge.className).toContain('bg-slate-950/35');
+    expect(codeBadge.className).toContain('text-white');
+
+    const citySelect = screen.getByLabelText(/filter by city/i);
+    expect(citySelect.className).toContain('appearance-none');
+    expect(screen.getByTestId('city-select-chevron')).toBeInTheDocument();
+
+    const secondaryFilterRow = screen.getByTestId('secondary-filter-row');
+    expect(within(secondaryFilterRow).getByPlaceholderText(/min/i)).toBeInTheDocument();
+    expect(within(secondaryFilterRow).getByPlaceholderText(/max/i)).toBeInTheDocument();
+  });
 });
