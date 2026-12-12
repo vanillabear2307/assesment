@@ -280,7 +280,7 @@ Built with React 19, TypeScript, Vite 6, Tailwind CSS v4, and React Router v7. D
 - **`Navbar.tsx`**: Visible only when authenticated; shows brand (`EventTix`), `Events` and `My Bookings` nav links, language selector, dark/light theme toggle, user initials/name/email, `Admin` badge (when `role === 'admin'`), and `Log out` button.
 - **`LoginPage.tsx` & `RegisterPage.tsx`**: Split-screen showcase + form cards with theme toggle, language selector, translated copy, inline error banners, and loading states.
 - **`EventsPage.tsx`**:
-  - Displays hero banner and floating search/filter bar (`name`, **City** dropdown — populated from default Indian cities + dynamically extracted event venue cities and triggering `GET /api/events/search?venue=<city>` immediately on change — `venue`, `category`, `minPrice`, `maxPrice`, `startDate`, `endDate`, `Search`, `Reset`).
+  - Displays hero banner and floating search/filter bar (`name`, **City** dropdown — populated from default Indian cities + dynamically extracted event venue cities, localized via `t.events.cities` with fallback to raw city name while keeping canonical English values for `GET /api/events/search?venue=<city>` — `venue`, `category`, `minPrice`, `maxPrice`, `startDate`, `endDate`, `Search`, `Reset`).
   - Renders category-themed event cards (`data-testid="event-card-<id>"`) with category badge, event code, calendar chip, venue, localized date/time, `₹` ticket price, and remaining seats badge.
   - **Book** button is hidden when logged in as `admin`; for standard users it is disabled with label `Sold Out`, `Started`, or `Cancelled` when unbookable, and opens `BookingModal` when enabled.
   - When `isAdmin` is true, renders `Create Event` button in the header and `Edit`, `Add Seats`, `Cancel Event`, and `Delete` controls on each card (hidden for standard users).
@@ -296,7 +296,7 @@ Built with React 19, TypeScript, Vite 6, Tailwind CSS v4, and React Router v7. D
 
 ## 6. Automated Test Suite & Scripts
 
-Total passing automated tests: **67 tests across 11 test files** (53 backend + 14 frontend).
+Total passing automated tests: **68 tests across 11 test files** (53 backend + 15 frontend).
 
 ### Backend (`backend/vitest.config.ts`)
 Runs sequentially (`fileParallelism: false`) against `TEST_DATABASE_URL` with per-test `TRUNCATE TABLE refunds, bookings, events, users RESTART IDENTITY CASCADE`.
@@ -313,7 +313,7 @@ Runs in `jsdom` with `@testing-library/react`, `@testing-library/user-event`, an
 - `src/__tests__/auth.test.tsx` — 4 tests (unauthenticated redirect, login flow, `401` error display, register flow)
 - `src/__tests__/events-and-booking.test.tsx` — 6 tests (event list & disabled states, `₹` booking modal preview & seat refresh, search query params, role-gated admin controls, hiding `Book` button for admins, and city dropdown filtering)
 - `src/__tests__/my-bookings.test.tsx` — 2 tests (booking statuses, `Event Cancelled` + `₹` refund display, conditional `Cancel Booking` action, unique Booking ID visibility, and scannable Venue Entry QR Pass modal)
-- `src/__tests__/theme-and-language.test.tsx` — 2 tests (dark/light theme toggle + `localStorage` persistence, English/Hindi/Spanish language switching + `localStorage` persistence)
+- `src/__tests__/theme-and-language.test.tsx` — 3 tests (dark/light theme toggle + `localStorage` persistence, English/Hindi/Spanish language switching + `localStorage` persistence, and localized city dropdown + active city badge with raw-name fallback and canonical search values)
 
 ### Available Commands
 | Scope | Command | Purpose |

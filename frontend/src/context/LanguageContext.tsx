@@ -43,6 +43,8 @@ export interface Translations {
     createEvent: string;
     searchPlaceholder: string;
     allCities: string;
+    cityPrefix: string;
+    cities: Record<string, string>;
     venuePlaceholder: string;
     categoryPlaceholder: string;
     minPricePlaceholder: string;
@@ -118,6 +120,8 @@ const DICTIONARIES: Record<Language, Translations> = {
       createEvent: 'Create Event',
       searchPlaceholder: 'Search by name...',
       allCities: 'All Cities',
+      cityPrefix: 'City',
+      cities: {},
       venuePlaceholder: 'Venue...',
       categoryPlaceholder: 'Category (concert, sports...)',
       minPricePlaceholder: 'Min ₹',
@@ -191,6 +195,17 @@ const DICTIONARIES: Record<Language, Translations> = {
       createEvent: 'कार्यक्रम बनाएं',
       searchPlaceholder: 'नाम से खोजें...',
       allCities: 'सभी शहर',
+      cityPrefix: 'शहर',
+      cities: {
+        Bengaluru: 'बेंगलुरु',
+        Chennai: 'चेन्नई',
+        Delhi: 'दिल्ली',
+        Hyderabad: 'हैदराबाद',
+        Kolkata: 'कोलकाता',
+        Mumbai: 'मुंबई',
+        'Navi Mumbai': 'नवी मुंबई',
+        Pune: 'पुणे',
+      },
       venuePlaceholder: 'स्थान...',
       categoryPlaceholder: 'श्रेणी (कॉन्सर्ट, खेल...)',
       minPricePlaceholder: 'न्यूनतम ₹',
@@ -264,6 +279,12 @@ const DICTIONARIES: Record<Language, Translations> = {
       createEvent: 'Crear Evento',
       searchPlaceholder: 'Buscar por nombre...',
       allCities: 'Todas las ciudades',
+      cityPrefix: 'Ciudad',
+      cities: {
+        Delhi: 'Nueva Delhi',
+        Kolkata: 'Calcuta',
+        Mumbai: 'Bombay',
+      },
       venuePlaceholder: 'Lugar...',
       categoryPlaceholder: 'Categoría (concierto, deportes...)',
       minPricePlaceholder: 'Mín ₹',

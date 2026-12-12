@@ -171,6 +171,7 @@ export function EventsPage() {
   }
 
   const totalSeatsLeft = events.reduce((acc, ev) => acc + Math.max(0, ev.seatsAvailable), 0);
+  const getCityLabel = (city: string) => t.events.cities[city] ?? city;
 
   return (
     <main className="pb-16">
@@ -207,7 +208,7 @@ export function EventsPage() {
               </span>
               {selectedCity && (
                 <span className="px-3 py-1 rounded-full bg-indigo-500/40 border border-indigo-300/30 text-white">
-                  City: {selectedCity}
+                  {t.events.cityPrefix}: {getCityLabel(selectedCity)}
                 </span>
               )}
             </div>
@@ -255,7 +256,7 @@ export function EventsPage() {
                 <option value="">{t.events.allCities}</option>
                 {availableCities.map((city) => (
                   <option key={city} value={city}>
-                    {city}
+                    {getCityLabel(city)}
                   </option>
                 ))}
               </select>
