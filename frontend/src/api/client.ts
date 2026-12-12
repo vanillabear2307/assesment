@@ -27,6 +27,19 @@ function getAuthToken(): string | null {
   return localStorage.getItem('auth_token');
 }
 
+export function resolveApiUrl(
+  path: string,
+  baseUrl: string | undefined = import.meta.env.VITE_API_URL,
+): string {
+  const trimmed = baseUrl?.trim();
+  if (!trimmed) {
+    return path;
+  }
+  const normalizedBase = trimmed.replace(/\/+$/, '');
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  return `${normalizedBase}${normalizedPath}`;
+}
+
 async function requestJson<T>(
   url: string,
   options: RequestInit = {},
@@ -44,7 +57,7 @@ async function requestJson<T>(
     }
   }
 
-  const response = await fetch(url, {
+  const response = await fetch(resolveApiUrl(url), {
     ...options,
     headers,
   });

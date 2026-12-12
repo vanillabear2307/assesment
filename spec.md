@@ -48,20 +48,23 @@ assesment/
 │       └── integration/             # health, auth, events, bookings, bookings.concurrency
 └── frontend/
     ├── package.json                 # React 19, React Router 7, Vite 6, Tailwind CSS 4, Vitest 3
+    ├── vercel.json                  # SPA rewrite rule for client-side routes on Vercel
+    ├── .env.example                 # Documents optional VITE_API_URL for deployed backend origin
     ├── vite.config.ts               # Port 5173, proxies /api -> http://localhost:4000
     ├── vitest.config.ts             # jsdom environment + @testing-library/jest-dom setup
     └── src/
+        ├── vite-env.d.ts            # Vite client & import.meta.env type declarations
         ├── main.tsx                 # BrowserRouter entry point
         ├── App.tsx                  # ThemeProvider, LanguageProvider, AuthProvider, Routes
         ├── types.ts                 # Shared TypeScript DTO interfaces
-        ├── api/client.ts            # Fetch client, Bearer token injection, 401 handler, formatRupees (₹)
+        ├── api/client.ts            # Fetch client, resolveApiUrl (VITE_API_URL), Bearer token injection, 401 handler, formatRupees (₹)
         ├── context/
         │   ├── AuthContext.tsx      # localStorage-backed JWT/user state + logout
         │   ├── ThemeContext.tsx     # Light/dark theme state (app_theme, html.dark)
         │   └── LanguageContext.tsx  # i18n state & dictionaries (en, hi, es; app_language)
         ├── components/              # Navbar, Icons, AuthLayout, EventCard, BookingModal, EventFormModal, AddSeatsModal, EntryPassModal
         ├── pages/                   # LoginPage, RegisterPage, EventsPage, MyBookingsPage
-        └── __tests__/               # setup.ts, auth, events-and-booking, my-bookings, theme-and-language
+        └── __tests__/               # setup.ts, api-client, auth, events-and-booking, my-bookings, theme-and-language
 ```
 
 ---
@@ -266,7 +269,7 @@ Event DTO shape:
 
 ## 5. Frontend SPA Specification (`frontend/`)
 
-Built with React 19, TypeScript, Vite 6, Tailwind CSS v4, and React Router v7. Dev server runs on `http://localhost:5173` and proxies `/api` to `http://localhost:4000`.
+Built with React 19, TypeScript, Vite 6, Tailwind CSS v4, and React Router v7. Dev server runs on `http://localhost:5173` and proxies `/api` to `http://localhost:4000`. In production (Vercel), `frontend/vercel.json` rewrites all routes (`/(.*)`) to `/index.html` for React Router SPA navigation, and `resolveApiUrl` in `src/api/client.ts` prefixes API requests with `VITE_API_URL` (trailing slashes normalized) when set, falling back to relative `/api/...` paths when unset.
 
 ### Routing & Session Handling (`App.tsx`, `AuthContext.tsx`, `api/client.ts`)
 - Session state is persisted in `localStorage` under keys `auth_token` and `auth_user`.
@@ -302,7 +305,7 @@ Built with React 19, TypeScript, Vite 6, Tailwind CSS v4, and React Router v7. D
 
 ## 6. Automated Test Suite & Scripts
 
-Total passing automated tests: **73 tests across 11 test files** (53 backend + 20 frontend).
+Total passing automated tests: **77 tests across 12 test files** (53 backend + 24 frontend).
 
 ### Backend (`backend/vitest.config.ts`)
 Runs sequentially (`fileParallelism: false`) against `TEST_DATABASE_URL` with per-test `TRUNCATE TABLE refunds, bookings, events, users RESTART IDENTITY CASCADE`.
@@ -316,6 +319,7 @@ Runs sequentially (`fileParallelism: false`) against `TEST_DATABASE_URL` with pe
 
 ### Frontend (`frontend/vitest.config.ts`)
 Runs in `jsdom` with `@testing-library/react`, `@testing-library/user-event`, and mocked `fetch`.
+- `src/__tests__/api-client.test.ts` — 4 tests (`resolveApiUrl` relative fallback, `VITE_API_URL` trailing-slash normalization, `api.login` base URL prefixing, and `vercel.json` SPA rewrite config)
 - `src/__tests__/auth.test.tsx` — 5 tests (unauthenticated redirect, login flow, `401` error display, register flow, and demo accounts quick-fill buttons)
 - `src/__tests__/events-and-booking.test.tsx` — 8 tests (event list & disabled states, `₹` booking modal preview & seat refresh, search query params, role-gated admin controls, hiding `Book` button for admins, city dropdown filtering, `window.confirm` checks on admin cancel/delete, and UI layout/contrast checks for city select, event code pill, and second-row price inputs)
 - `src/__tests__/my-bookings.test.tsx` — 2 tests (booking statuses, `Event Cancelled` + `₹` refund display, conditional `Cancel Booking` action with `window.confirm`, unique Booking ID visibility, and scannable Venue Entry QR Pass modal)
