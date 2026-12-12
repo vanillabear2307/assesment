@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/vanillabear2307/assesment/actions/workflows/ci.yml/badge.svg)](https://github.com/vanillabear2307/assesment/actions/workflows/ci.yml)
 
+**Live Demo:** [https://assesment-eight-roan.vercel.app/login](https://assesment-eight-roan.vercel.app/login)
+
 A full-stack **Event Ticket Booking System** built with **Node.js, TypeScript, Express, PostgreSQL, React, and Tailwind CSS** using strict **Red–Green–Refactor Test-Driven Development (TDD)**.
 
 ---
