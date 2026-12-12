@@ -195,4 +195,5 @@ All **86 automated tests** (62 backend + 24 frontend) and both production builds
 - **Human Oversight:** I reviewed all requirements, schema decisions, endpoint rules, test suites, and commit messages at every checkpoint before approving implementation or pushing commits.
 
 ### Reflection
-Using strict Red–Green–Refactor TDD alongside Google Antigravity kept every feature grounded in concrete assertions—most notably catching subtle issues like concurrent overselling, `TEST_DATABASE_URL` safety, locale-aware date/city formatting, and preventing admins from booking tickets on both the UI and API. Requiring human review after every RED phase and before every commit ensured clean git history, accurate documentation, and full ownership of the codebase.
+I used AI across almost every part of this project from setting up boilerplate and frontend UI to writing tests and deployment. Even with that speed, it still slipped up on basic UI issues, tricky edge cases, production errors and transaction errors where I had to step in, trace what was actually happening, and fix things myself.
+Pairing AI with strict TDD made a big difference because it made trusting the generated changes much easier. Instead of just hoping a change didnt break something else, I had concrete tests to verify it before committing.
