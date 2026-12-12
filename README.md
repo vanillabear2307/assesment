@@ -33,6 +33,30 @@ A full-stack **Event Ticket Booking System** built with **Node.js, TypeScript, E
 
 ---
 
+## Screenshots
+
+### Authentication (Login & Registration)
+| Login with Demo Quick-Fill | Registration |
+| :---: | :---: |
+| ![Login Page](Screenshots/01-login.png) | ![Register Page](Screenshots/02-register.png) |
+
+### User Booking Flow & QR Entry Pass
+| Upcoming Events Dashboard | My Bookings & Refunds | Venue Entry QR Pass |
+| :---: | :---: | :---: |
+| ![Events Dashboard](Screenshots/03-events-dashboard.png) | ![My Bookings](Screenshots/06-my-bookings.png) | ![QR Entry Pass](Screenshots/07-qr-entry-pass.png) |
+
+### Admin Management & Localization
+| Admin Dashboard | Create Event Modal | Dark Mode & i18n |
+| :---: | :---: | :---: |
+| ![Admin Dashboard](Screenshots/08-admin-dashboard.png) | ![Create Event Modal](Screenshots/09-admin-create-event.png) | ![Dark Mode & i18n](Screenshots/10-dark-mode-i18n.png) |
+
+### Test Suite & CI/CD Pipeline
+| Automated Test Report | GitHub Actions CI/CD |
+| :---: | :---: |
+| ![Test Report](Screenshots/11-test-report.png) | ![CI/CD Pipeline](Screenshots/12-cicd-pipeline.png) |
+
+---
+
 ## Getting Started
 
 ### 1. Prerequisites
@@ -81,13 +105,13 @@ The Vite dev server proxies `/api/*` requests to `http://localhost:4000`.
 ## Running Tests & Builds
 
 ```bash
-# Backend unit, integration, and PostgreSQL concurrency tests (53 tests)
+# Backend unit, integration, and PostgreSQL concurrency tests (62 tests)
 npm --prefix backend test
 
 # Backend TypeScript build
 npm --prefix backend run build
 
-# Frontend component & integration tests (20 tests)
+# Frontend component & integration tests (24 tests)
 npm --prefix frontend test
 
 # Frontend TypeScript & Vite production build
@@ -100,35 +124,38 @@ npm --prefix frontend run build
 
 ## Test Report
 
-All **73 automated tests** (53 backend + 20 frontend) and both production builds pass:
+All **86 automated tests** (62 backend + 24 frontend) and both production builds pass:
 
 ### Backend (`npm --prefix backend run build` & `npm --prefix backend test`)
 ```text
- ✓ tests/integration/health.test.ts (2 tests) 237ms
- ✓ tests/integration/bookings.concurrency.test.ts (1 test) 248ms
- ✓ tests/integration/events.api.test.ts (18 tests) 2163ms
- ✓ tests/integration/bookings.api.test.ts (14 tests) 1794ms
- ✓ tests/integration/auth.api.test.ts (9 tests) 1063ms
- ✓ tests/unit/auth.middleware.test.ts (7 tests) 43ms
- ✓ tests/unit/bookings.pricing.test.ts (2 tests) 3ms
+ ✓ tests/integration/events.api.test.ts (18 tests) 2464ms
+ ✓ tests/integration/bookings.api.test.ts (14 tests) 2017ms
+ ✓ tests/integration/auth.api.test.ts (9 tests) 1235ms
+ ✓ tests/integration/bookings.concurrency.test.ts (1 test) 290ms
+ ✓ tests/integration/health.test.ts (2 tests) 193ms
+ ✓ tests/unit/auth.middleware.test.ts (7 tests) 59ms
+ ✓ tests/unit/deployment.config.test.ts (9 tests) 39ms
+ ✓ tests/unit/bookings.pricing.test.ts (2 tests) 5ms
 
- Test Files  7 passed (7)
-      Tests  53 passed (53)
-   Duration  9.59s
+ Test Files  8 passed (8)
+      Tests  62 passed (62)
+   Duration  11.18s
 ```
 
 ### Frontend (`npm --prefix frontend test` & `npm --prefix frontend run build`)
 ```text
- ✓ src/__tests__/my-bookings.test.tsx (2 tests) 380ms
- ✓ src/__tests__/events-and-booking.test.tsx (8 tests) 1028ms
- ✓ src/__tests__/theme-and-language.test.tsx (5 tests) 1096ms
- ✓ src/__tests__/auth.test.tsx (5 tests) 2275ms
+ ✓ src/__tests__/api-client.test.ts (4 tests) 9ms
+ ✓ src/__tests__/my-bookings.test.tsx (2 tests) 472ms
+ ✓ src/__tests__/theme-and-language.test.tsx (5 tests) 1251ms
+ ✓ src/__tests__/events-and-booking.test.tsx (8 tests) 1272ms
+ ✓ src/__tests__/auth.test.tsx (5 tests) 2341ms
 
- Test Files  4 passed (4)
-      Tests  20 passed (20)
-   Duration  5.33s
+ Test Files  5 passed (5)
+      Tests  24 passed (24)
+   Start at  23:41:01
+   Duration  5.49s
 ```
-`tsc -b && vite build` — built `58` modules cleanly (`dist/assets/index-DYcY5WMp.js`, `363.48 kB`).
+`tsc -b && vite build` — built `58` modules cleanly (`dist/assets/index-DsUaFefW.js`, `363.63 kB`).
 
 ---
 
