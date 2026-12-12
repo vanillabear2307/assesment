@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Pool } from 'pg';
+import { createPoolConfig } from '../config/db.js';
 import { env, getTestDatabaseUrl } from '../config/env.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -9,7 +10,7 @@ const __dirname = path.dirname(__filename);
 const migrationsDir = path.resolve(__dirname, '../../migrations');
 
 export async function runMigrations(connectionString: string): Promise<string[]> {
-  const migrationPool = new Pool({ connectionString });
+  const migrationPool = new Pool(createPoolConfig(connectionString));
   const applied: string[] = [];
 
   try {

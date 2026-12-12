@@ -8,6 +8,8 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),
   DATABASE_URL: z.string().min(1),
   TEST_DATABASE_URL: z.string().min(1).optional(),
+  DATABASE_SSL: z.enum(['true', 'false']).optional(),
+  CORS_ORIGIN: z.string().optional(),
   JWT_SECRET: z.string().min(16),
   JWT_EXPIRES_IN: z.string().default('1d'),
   ADMIN_NAME: z.string().min(1).default('System Admin'),

@@ -1,9 +1,32 @@
-import { Pool, type PoolClient } from 'pg';
-import { getDatabaseUrl } from './env.js';
+import { Pool, type PoolClient, type PoolConfig } from 'pg';
+import { env, getDatabaseUrl } from './env.js';
 
-export const pool = new Pool({
-  connectionString: getDatabaseUrl(),
-});
+export interface PoolSslOptions {
+  nodeEnv?: string;
+  databaseSsl?: string;
+}
+
+export function createPoolConfig(
+  connectionString: string,
+  options: PoolSslOptions = {},
+): PoolConfig {
+  const { nodeEnv = env.NODE_ENV, databaseSsl = env.DATABASE_SSL } = options;
+  const shouldUseSsl =
+    databaseSsl === 'true' ||
+    (databaseSsl !== 'false' &&
+      (nodeEnv === 'production' || connectionString.includes('sslmode=require')));
+
+  if (shouldUseSsl) {
+    return {
+      connectionString,
+      ssl: { rejectUnauthorized: false },
+    };
+  }
+
+  return { connectionString };
+}
+
+export const pool = new Pool(createPoolConfig(getDatabaseUrl()));
 
 export async function withTransaction<T>(
   fn: (client: PoolClient) => Promise<T>,

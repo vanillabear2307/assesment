@@ -24,14 +24,15 @@ assesment/
 │   ├── .env.example                 # Template for backend environment variables
 │   ├── migrations/                  # 001_create_users.sql .. 004_create_refunds.sql
 │   ├── src/
-│   │   ├── app.ts                   # Express app factory (createApp, exported app)
+│   │   ├── app.ts                   # Express app factory (createApp, createCorsOptions, exported app)
 │   │   ├── server.ts                # HTTP listener on env.PORT
 │   │   ├── config/
 │   │   │   ├── env.ts               # Zod-validated env + TEST_DATABASE_URL isolation guard
-│   │   │   └── db.ts                # pg Pool + withTransaction() + closePool()
+│   │   │   └── db.ts                # pg Pool (createPoolConfig SSL support) + withTransaction() + closePool()
 │   │   ├── db/
 │   │   │   ├── migrate.ts           # Ordered SQL migration runner (schema_migrations table)
-│   │   │   └── seed.ts              # Idempotent admin user seed script
+│   │   │   ├── seed.ts              # Idempotent admin user seed script
+│   │   │   └── seed-demo.ts         # Idempotent demo data seed script (admin, Alice, Charlie, events, bookings)
 │   │   ├── errors/app-error.ts      # AppError + 400, 401, 403, 404, 409 subclasses
 │   │   ├── middleware/
 │   │   │   ├── auth.middleware.ts   # requireAuth (Bearer JWT) & requireAdmin (role === 'admin')
@@ -87,6 +88,8 @@ Validated at startup with Zod (process exits with code `1` on invalid config):
 | `PORT` | Positive integer | `4000` |
 | `DATABASE_URL` | Required non-empty string | — |
 | `TEST_DATABASE_URL` | Optional string (required in test mode) | — |
+| `DATABASE_SSL` | Optional `'true' \| 'false'` (auto-enabled in `production` or `sslmode=require`) | — |
+| `CORS_ORIGIN` | Optional comma-separated allowed origins (open CORS if unset/`*`) | — |
 | `JWT_SECRET` | String, min 16 chars | — |
 | `JWT_EXPIRES_IN` | String | `'1d'` |
 | `ADMIN_NAME` | Non-empty string | `'System Admin'` |
@@ -305,10 +308,11 @@ Built with React 19, TypeScript, Vite 6, Tailwind CSS v4, and React Router v7. D
 
 ## 6. Automated Test Suite & Scripts
 
-Total passing automated tests: **77 tests across 12 test files** (53 backend + 24 frontend).
+Total automated tests: **84 tests across 13 test files** (60 backend + 24 frontend).
 
 ### Backend (`backend/vitest.config.ts`)
-Runs sequentially (`fileParallelism: false`) against `TEST_DATABASE_URL` with per-test `TRUNCATE TABLE refunds, bookings, events, users RESTART IDENTITY CASCADE`.
+Runs sequentially (`fileParallelism: false`) against `TEST_DATABASE_URL` with per-test `TRUNCATE TABLE refunds, bookings, events, users RESTART IDENTITY CASCADE` for integration tests.
+- `tests/unit/deployment.config.test.ts` — 7 tests (`createCorsOptions` & CORS enforcement, `createPoolConfig` SSL defaults/overrides, and production `migrate:prod`/`seed:prod`/`seed:demo:prod` scripts)
 - `tests/integration/health.test.ts` — 2 tests (`GET /api/health`, PostgreSQL migrated tables)
 - `tests/unit/auth.middleware.test.ts` — 7 tests (`requireAuth` & `requireAdmin` edge cases)
 - `tests/integration/auth.api.test.ts` — 9 tests (register, bcrypt hash, forced user role, duplicate `409`, login user/admin, invalid credentials `401`, validation `400`)
@@ -329,8 +333,8 @@ Runs in `jsdom` with `@testing-library/react`, `@testing-library/user-event`, an
 | Scope | Command | Purpose |
 | :--- | :--- | :--- |
 | Root | `docker compose up -d` | Start PostgreSQL (`event_booking` + `event_booking_test`) |
-| Backend | `npm --prefix backend run migrate` / `migrate:test` | Apply SQL migrations to dev / test DB |
-| Backend | `npm --prefix backend run seed` | Seed initial Admin user |
+| Backend | `npm --prefix backend run migrate` / `migrate:prod` / `migrate:test` | Apply SQL migrations to dev / prod (`dist/`) / test DB |
+| Backend | `npm --prefix backend run seed` / `seed:prod` / `seed:demo` / `seed:demo:prod` | Seed admin or demo dataset (`src/` via `tsx` or `dist/` via `node`) |
 | Backend | `npm --prefix backend run dev` / `build` / `start` | Run dev server / compile TS / run `dist/server.js` |
 | Backend | `npm --prefix backend test` / `test:unit` / `test:integration` / `test:coverage` | Run Vitest suites & coverage |
 | Frontend | `npm --prefix frontend run dev` / `build` / `preview` | Run Vite dev server / production build / preview |
