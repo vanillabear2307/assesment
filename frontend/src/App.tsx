@@ -1,3 +1,4 @@
+import { Analytics } from '@vercel/analytics/react';
 import type { ReactNode } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
@@ -74,6 +75,7 @@ export default function App() {
       <LanguageProvider>
         <AuthProvider>
           <AppShell />
+          <Analytics />
         </AuthProvider>
       </LanguageProvider>
     </ThemeProvider>
