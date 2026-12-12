@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -76,5 +76,123 @@ describe('Theme Toggle (Dark/Light) and Language Switcher', () => {
     expect(screen.getByRole('heading', { name: /próximos eventos/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /mis reservas/i })).toBeInTheDocument();
     expect(localStorage.getItem('app_language')).toBe('es');
+  });
+
+  it('updates city dropdown options and selected city badge when switching languages while keeping canonical search values', async () => {
+    const user = userEvent.setup();
+    seedUserSession();
+    const futureDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => [
+          {
+            id: 'e-del',
+            eventCode: 'DEL-1',
+            name: 'Delhi Rock Night',
+            venue: 'Jawaharlal Nehru Stadium, Delhi',
+            category: 'concert',
+            eventDate: futureDate,
+            ticketPrice: 750,
+            seatsAvailable: 50,
+            status: 'active',
+          },
+          {
+            id: 'e-mum',
+            eventCode: 'MUM-1',
+            name: 'Mumbai Jazz Evening',
+            venue: 'NCPA Theatre, Mumbai',
+            category: 'concert',
+            eventDate: futureDate,
+            ticketPrice: 500,
+            seatsAvailable: 30,
+            status: 'active',
+          },
+          {
+            id: 'e-goa',
+            eventCode: 'GOA-1',
+            name: 'Goa Beach Fest',
+            venue: 'Vagator Hilltop, Goa',
+            category: 'concert',
+            eventDate: futureDate,
+            ticketPrice: 900,
+            seatsAvailable: 40,
+            status: 'active',
+          },
+        ],
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => [
+          {
+            id: 'e-mum',
+            eventCode: 'MUM-1',
+            name: 'Mumbai Jazz Evening',
+            venue: 'NCPA Theatre, Mumbai',
+            category: 'concert',
+            eventDate: futureDate,
+            ticketPrice: 500,
+            seatsAvailable: 30,
+            status: 'active',
+          },
+          {
+            id: 'e-goa',
+            eventCode: 'GOA-1',
+            name: 'Goa Beach Fest',
+            venue: 'Vagator Hilltop, Goa',
+            category: 'concert',
+            eventDate: futureDate,
+            ticketPrice: 900,
+            seatsAvailable: 40,
+            status: 'active',
+          },
+        ],
+      });
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    await screen.findByText('Delhi Rock Night');
+
+    const citySelect = screen.getByLabelText(/filter by city/i);
+    expect(within(citySelect).getByRole('option', { name: 'All Cities' })).toHaveValue('');
+    expect(within(citySelect).getByRole('option', { name: 'Mumbai' })).toHaveValue('Mumbai');
+    expect(within(citySelect).getByRole('option', { name: 'Delhi' })).toHaveValue('Delhi');
+
+    // Switch to Hindi
+    const langSelect = screen.getByLabelText(/language/i);
+    await user.selectOptions(langSelect, 'hi');
+
+    expect(within(citySelect).getByRole('option', { name: 'सभी शहर' })).toHaveValue('');
+    expect(within(citySelect).getByRole('option', { name: 'मुंबई' })).toHaveValue('Mumbai');
+    expect(within(citySelect).getByRole('option', { name: 'दिल्ली' })).toHaveValue('Delhi');
+    // Custom extracted city falls back to raw name
+    expect(within(citySelect).getByRole('option', { name: 'Goa' })).toHaveValue('Goa');
+
+    // Selecting Mumbai in Hindi still searches backend with canonical 'Mumbai'
+    await user.selectOptions(citySelect, 'Mumbai');
+    expect(fetchMock).toHaveBeenLastCalledWith(
+      expect.stringContaining('/api/events/search?venue=Mumbai'),
+      expect.any(Object),
+    );
+    expect(screen.getByText('शहर: मुंबई')).toBeInTheDocument();
+
+    // Switch to Spanish and verify dropdown + active city badge update
+    await user.selectOptions(langSelect, 'es');
+
+    expect(within(citySelect).getByRole('option', { name: 'Todas las ciudades' })).toHaveValue('');
+    expect(within(citySelect).getByRole('option', { name: 'Bombay' })).toHaveValue('Mumbai');
+    expect(within(citySelect).getByRole('option', { name: 'Nueva Delhi' })).toHaveValue('Delhi');
+    expect(within(citySelect).getByRole('option', { name: 'Goa' })).toHaveValue('Goa');
+    expect(screen.getByText('Ciudad: Bombay')).toBeInTheDocument();
   });
 });
