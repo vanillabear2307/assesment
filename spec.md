@@ -105,9 +105,10 @@ Validated at startup with Zod (process exits with code `1` on invalid config):
 - `backend/tests/helpers/test-db.ts` enforces `env.NODE_ENV === 'test'` and calls `getTestDatabaseUrl()` before running migrations (`setupTestDb`) or truncating tables (`resetTestDb`).
 
 ### CI/CD (`.github/workflows/ci.yml`)
-Runs on `push` and `pull_request` to `main` with two parallel jobs:
+Runs on `push` and `pull_request` to `main`:
 - **`backend`**: Spins up a `postgres:16-alpine` service container (`event_booking`), creates the isolated `event_booking_test` database (`TEST_DATABASE_URL !== DATABASE_URL`), and runs `npm --prefix backend ci`, `build`, `migrate:test`, and `test`.
 - **`frontend`**: Runs `npm --prefix frontend ci`, `test`, and `build`.
+- **`deploy`**: Runs only on `push` to `main` after `backend` and `frontend` pass (`needs: [backend, frontend]`), triggering `BACKEND_DEPLOY_HOOK_URL` and `VERCEL_DEPLOY_HOOK_URL` via `curl -fsSL -X POST` when those repository secrets are configured.
 
 ---
 
@@ -308,11 +309,11 @@ Built with React 19, TypeScript, Vite 6, Tailwind CSS v4, and React Router v7. D
 
 ## 6. Automated Test Suite & Scripts
 
-Total automated tests: **84 tests across 13 test files** (60 backend + 24 frontend).
+Total automated tests: **86 tests across 13 test files** (62 backend + 24 frontend).
 
 ### Backend (`backend/vitest.config.ts`)
 Runs sequentially (`fileParallelism: false`) against `TEST_DATABASE_URL` with per-test `TRUNCATE TABLE refunds, bookings, events, users RESTART IDENTITY CASCADE` for integration tests.
-- `tests/unit/deployment.config.test.ts` — 7 tests (`createCorsOptions` & CORS enforcement, `createPoolConfig` SSL defaults/overrides, and production `migrate:prod`/`seed:prod`/`seed:demo:prod` scripts)
+- `tests/unit/deployment.config.test.ts` — 9 tests (`createCorsOptions` & CORS enforcement, `createPoolConfig` SSL defaults/overrides, production `migrate:prod`/`seed:prod`/`seed:demo:prod` scripts, and `.github/workflows/ci.yml` CD `deploy` job)
 - `tests/integration/health.test.ts` — 2 tests (`GET /api/health`, PostgreSQL migrated tables)
 - `tests/unit/auth.middleware.test.ts` — 7 tests (`requireAuth` & `requireAdmin` edge cases)
 - `tests/integration/auth.api.test.ts` — 9 tests (register, bcrypt hash, forced user role, duplicate `409`, login user/admin, invalid credentials `401`, validation `400`)
