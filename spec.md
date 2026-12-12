@@ -58,7 +58,7 @@ assesment/
         │   ├── AuthContext.tsx      # localStorage-backed JWT/user state + logout
         │   ├── ThemeContext.tsx     # Light/dark theme state (app_theme, html.dark)
         │   └── LanguageContext.tsx  # i18n state & dictionaries (en, hi, es; app_language)
-        ├── components/              # Navbar, Icons, BookingModal, EventFormModal, AddSeatsModal, EntryPassModal
+        ├── components/              # Navbar, Icons, AuthLayout, EventCard, BookingModal, EventFormModal, AddSeatsModal, EntryPassModal
         ├── pages/                   # LoginPage, RegisterPage, EventsPage, MyBookingsPage
         └── __tests__/               # setup.ts, auth, events-and-booking, my-bookings, theme-and-language
 ```
@@ -278,25 +278,25 @@ Built with React 19, TypeScript, Vite 6, Tailwind CSS v4, and React Router v7. D
   - Class-based dark/light theme (`@custom-variant dark` in `index.css`) toggling `html.dark` and persisting `app_theme` in `localStorage`.
   - Language switcher supporting English (`en`), Hindi (`hi`), and Spanish (`es`), persisting `app_language` in `localStorage` and updating `document.documentElement.lang`.
 - **`Navbar.tsx`**: Visible only when authenticated; shows brand (`EventTix`), `Events` and `My Bookings` nav links, language selector, dark/light theme toggle, user initials/name/email, `Admin` badge (when `role === 'admin'`), and `Log out` button.
-- **`LoginPage.tsx` & `RegisterPage.tsx`**: Split-screen showcase + form cards with theme toggle, language selector, translated copy, inline error banners, and loading states.
-- **`EventsPage.tsx`**:
-  - Displays hero banner and floating search/filter bar (`name`, **City** dropdown — populated from default Indian cities + dynamically extracted event venue cities, localized via `t.events.cities` with fallback to raw city name while keeping canonical English values for `GET /api/events/search?venue=<city>` — `venue`, `category`, `minPrice`, `maxPrice`, `startDate`, `endDate`, `Search`, `Reset`).
-  - Renders category-themed event cards (`data-testid="event-card-<id>"`) with category badge, event code, calendar chip, venue, localized date/time, `₹` ticket price, and remaining seats badge.
+- **`AuthLayout.tsx`, `LoginPage.tsx` & `RegisterPage.tsx`**: Shared split-screen showcase + form card (`AuthLayout`) with theme toggle, language selector, translated copy, inline error banners, and loading states.
+- **`EventsPage.tsx` & `EventCard.tsx`**:
+  - Displays hero banner (with localized `events shown` and `seats available` pills) and floating search/filter bar (`name`, **City** dropdown — populated from default Indian cities + dynamically extracted event venue cities, localized via `t.events.cities` with fallback to raw city name while keeping canonical English values for `GET /api/events/search?venue=<city>` — `venue`, `category`, `minPrice`, `maxPrice`, `startDate`, `endDate`, `Search`, `Reset`).
+  - Renders category-themed `EventCard` items (`data-testid="event-card-<id>"`) with category badge, event code, calendar chip, venue, localized date/time, `₹` ticket price (`Free` localized), and remaining seats badge.
   - **Book** button is hidden when logged in as `admin`; for standard users it is disabled with label `Sold Out`, `Started`, or `Cancelled` when unbookable, and opens `BookingModal` when enabled.
-  - When `isAdmin` is true, renders `Create Event` button in the header and `Edit`, `Add Seats`, `Cancel Event`, and `Delete` controls on each card (hidden for standard users).
+  - When `isAdmin` is true, renders `Create Event` button in the header and `Edit`, `Add Seats`, `Cancel Event` (with `window.confirm`), and `Delete` (with `window.confirm`) controls on each card (hidden for standard users).
 - **`BookingModal.tsx`**: Quantity input (`1` to `event.seatsAvailable`), live `₹` total price preview, submits `POST /api/events/:id/book`, and refreshes the event list.
 - **`EventFormModal.tsx`**: Dual-mode create/edit modal for Admins; omits `seatsAvailable` when editing (matching backend read-only rule).
 - **`AddSeatsModal.tsx`**: Admin modal to submit `POST /api/events/:id/add-seats`.
 - **`EntryPassModal.tsx`**: Venue Entry Pass modal (using `qrcode.react` `QRCodeSVG`) encoding `{ bookingId, eventId, eventCode, tickets }` as a scannable QR code alongside event code, venue, date/time, ticket count, status, and Booking ID with **Copy ID**.
 - **`MyBookingsPage.tsx`**:
   - Renders booking cards (`data-testid="booking-card-<id>"`) with unique `Booking ID` (monospace, `select-all`), booking status badge (`confirmed`/`cancelled`), `Event Cancelled` badge when `booking.event.status === 'cancelled'`, ticket count, `₹` total price, booking date, and refund badge (`Refund <status> (₹<amount>)`) when `booking.refund` is present.
-  - Renders **View Entry Pass** (opening `EntryPassModal`) and **Cancel Booking** buttons only when `booking.status === 'confirmed'`, `booking.event.status === 'active'`, and `eventDate > now`.
+  - Renders **View Entry Pass** (opening `EntryPassModal`) and **Cancel Booking** (prompting `window.confirm` before cancelling) buttons only when `booking.status === 'confirmed'`, `booking.event.status === 'active'`, and `eventDate > now`.
 
 ---
 
 ## 6. Automated Test Suite & Scripts
 
-Total passing automated tests: **68 tests across 11 test files** (53 backend + 15 frontend).
+Total passing automated tests: **70 tests across 11 test files** (53 backend + 17 frontend).
 
 ### Backend (`backend/vitest.config.ts`)
 Runs sequentially (`fileParallelism: false`) against `TEST_DATABASE_URL` with per-test `TRUNCATE TABLE refunds, bookings, events, users RESTART IDENTITY CASCADE`.
@@ -311,9 +311,9 @@ Runs sequentially (`fileParallelism: false`) against `TEST_DATABASE_URL` with pe
 ### Frontend (`frontend/vitest.config.ts`)
 Runs in `jsdom` with `@testing-library/react`, `@testing-library/user-event`, and mocked `fetch`.
 - `src/__tests__/auth.test.tsx` — 4 tests (unauthenticated redirect, login flow, `401` error display, register flow)
-- `src/__tests__/events-and-booking.test.tsx` — 6 tests (event list & disabled states, `₹` booking modal preview & seat refresh, search query params, role-gated admin controls, hiding `Book` button for admins, and city dropdown filtering)
-- `src/__tests__/my-bookings.test.tsx` — 2 tests (booking statuses, `Event Cancelled` + `₹` refund display, conditional `Cancel Booking` action, unique Booking ID visibility, and scannable Venue Entry QR Pass modal)
-- `src/__tests__/theme-and-language.test.tsx` — 3 tests (dark/light theme toggle + `localStorage` persistence, English/Hindi/Spanish language switching + `localStorage` persistence, and localized city dropdown + active city badge with raw-name fallback and canonical search values)
+- `src/__tests__/events-and-booking.test.tsx` — 7 tests (event list & disabled states, `₹` booking modal preview & seat refresh, search query params, role-gated admin controls, hiding `Book` button for admins, city dropdown filtering, and `window.confirm` checks on admin cancel/delete)
+- `src/__tests__/my-bookings.test.tsx` — 2 tests (booking statuses, `Event Cancelled` + `₹` refund display, conditional `Cancel Booking` action with `window.confirm`, unique Booking ID visibility, and scannable Venue Entry QR Pass modal)
+- `src/__tests__/theme-and-language.test.tsx` — 4 tests (dark/light theme toggle + `localStorage` persistence, English/Hindi/Spanish language switching + `localStorage` persistence, localized city dropdown + active city badge with raw-name fallback and canonical search values, and translated hero pills, `Free` label, and My Bookings summary pills)
 
 ### Available Commands
 | Scope | Command | Purpose |
