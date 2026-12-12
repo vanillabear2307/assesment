@@ -9,6 +9,7 @@ import { createPoolConfig } from '../../src/config/db.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const backendPkgPath = path.resolve(__dirname, '../../package.json');
+const ciWorkflowPath = path.resolve(__dirname, '../../../.github/workflows/ci.yml');
 
 describe('Backend deployment configuration', () => {
   describe('createCorsOptions & CORS enforcement', () => {
@@ -96,6 +97,26 @@ describe('Backend deployment configuration', () => {
       expect(pkg.scripts['migrate:prod']).toBe('node dist/db/migrate.js');
       expect(pkg.scripts['seed:prod']).toBe('node dist/db/seed.js');
       expect(pkg.scripts['seed:demo:prod']).toBe('node dist/db/seed-demo.js');
+    });
+  });
+
+  describe('CD deploy job (.github/workflows/ci.yml)', () => {
+    it('defines a deploy job that runs only on push to main after backend and frontend pass', () => {
+      const workflow = fs.readFileSync(ciWorkflowPath, 'utf8');
+
+      expect(workflow).toMatch(/^\s{2}deploy:\s*$/m);
+      expect(workflow).toMatch(/needs:\s*\[backend,\s*frontend\]/);
+      expect(workflow).toMatch(
+        /if:\s*github\.event_name\s*==\s*'push'\s*&&\s*github\.ref\s*==\s*'refs\/heads\/main'/,
+      );
+    });
+
+    it('triggers backend and Vercel deploy hooks when their repository secrets are configured', () => {
+      const workflow = fs.readFileSync(ciWorkflowPath, 'utf8');
+
+      expect(workflow).toContain('secrets.BACKEND_DEPLOY_HOOK_URL');
+      expect(workflow).toContain('secrets.VERCEL_DEPLOY_HOOK_URL');
+      expect(workflow).toContain('curl -fsSL -X POST');
     });
   });
 });
