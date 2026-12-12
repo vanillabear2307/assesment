@@ -347,4 +347,62 @@ describe('Events Dashboard, Search, Booking Preview, and Role-Based Admin UI', (
     expect(await screen.findByText('Mumbai Jazz Evening')).toBeInTheDocument();
     expect(screen.queryByText('Delhi Rock Night')).not.toBeInTheDocument();
   });
+
+  it('asks for window.confirm before admin cancels or deletes an event', async () => {
+    const user = userEvent.setup();
+    seedSession('admin');
+
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => [
+        {
+          id: 'e1',
+          eventCode: 'CON-1',
+          name: 'Rock Night',
+          venue: 'City Arena, Mumbai',
+          category: 'concert',
+          eventDate: futureDate,
+          ticketPrice: 40,
+          seatsAvailable: 10,
+          status: 'active',
+        },
+      ],
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const confirmSpy = vi
+      .spyOn(window, 'confirm')
+      .mockReturnValueOnce(false)
+      .mockReturnValueOnce(false)
+      .mockReturnValueOnce(true)
+      .mockReturnValueOnce(true);
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    const card = await screen.findByTestId('event-card-e1');
+
+    // Declining Cancel Event or Delete does not call API
+    await user.click(within(card).getByRole('button', { name: /cancel event/i }));
+    await user.click(within(card).getByRole('button', { name: /delete/i }));
+    expect(confirmSpy).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(1); // Only initial GET /api/events
+
+    // Confirming Cancel Event and Delete calls the endpoints
+    await user.click(within(card).getByRole('button', { name: /cancel event/i }));
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/events/e1/cancel',
+      expect.objectContaining({ method: 'POST' }),
+    );
+
+    await user.click(within(card).getByRole('button', { name: /delete/i }));
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/events/e1',
+      expect.objectContaining({ method: 'DELETE' }),
+    );
+  });
 });

@@ -132,9 +132,20 @@ describe('My Bookings Page & Cancellation / Refund Display', () => {
     expect(within(refundedRow).getByText(/refund processed.*₹80\.00/i)).toBeInTheDocument();
     expect(within(refundedRow).queryByRole('button', { name: /cancel booking/i })).not.toBeInTheDocument();
 
-    // Cancel the active booking
-    await user.click(within(activeRow).getByRole('button', { name: /cancel booking/i }));
+    // Cancel the active booking (with confirmation)
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
 
+    // First click: user declines confirmation -> API must NOT be called
+    await user.click(within(activeRow).getByRole('button', { name: /cancel booking/i }));
+    expect(confirmSpy).toHaveBeenCalledTimes(1);
+    expect(fetchMock).not.toHaveBeenCalledWith(
+      '/api/bookings/b-active/cancel',
+      expect.anything(),
+    );
+
+    // Second click: user confirms -> API IS called
+    await user.click(within(activeRow).getByRole('button', { name: /cancel booking/i }));
+    expect(confirmSpy).toHaveBeenCalledTimes(2);
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/bookings/b-active/cancel',
       expect.objectContaining({ method: 'POST' }),

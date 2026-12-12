@@ -195,4 +195,74 @@ describe('Theme Toggle (Dark/Light) and Language Switcher', () => {
     expect(within(citySelect).getByRole('option', { name: 'Goa' })).toHaveValue('Goa');
     expect(screen.getByText('Ciudad: Bombay')).toBeInTheDocument();
   });
+
+  it('translates hero pills (events shown, seats available), Free price label, and My Bookings summary pills into Hindi and Spanish', async () => {
+    const user = userEvent.setup();
+    seedUserSession();
+    const futureDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation((url: string) => {
+        if (url === '/api/bookings/me') {
+          return Promise.resolve({
+            ok: true,
+            status: 200,
+            json: async () => [],
+          });
+        }
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => [
+            {
+              id: 'e-free',
+              eventCode: 'FREE-1',
+              name: 'Open Meetup',
+              venue: 'Tech Park, Bengaluru',
+              category: 'conference',
+              eventDate: futureDate,
+              ticketPrice: 0,
+              seatsAvailable: 25,
+              status: 'active',
+            },
+          ],
+        });
+      }),
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText('1 event shown')).toBeInTheDocument();
+    expect(screen.getByText('25 seats available')).toBeInTheDocument();
+    expect(screen.getByText('Free')).toBeInTheDocument();
+
+    const langSelect = screen.getByLabelText(/language/i);
+    await user.selectOptions(langSelect, 'hi');
+
+    expect(screen.getByText(/1 कार्यक्रम दिखाया गया/)).toBeInTheDocument();
+    expect(screen.getByText(/25 सीटें उपलब्ध/)).toBeInTheDocument();
+    expect(screen.getByText('निःशुल्क')).toBeInTheDocument();
+
+    await user.selectOptions(langSelect, 'es');
+
+    expect(screen.getByText(/1 evento mostrado/)).toBeInTheDocument();
+    expect(screen.getAllByText(/25 asientos disponibles/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('Gratis')).toBeInTheDocument();
+
+    // Navigate to My Bookings and verify summary pills in Spanish & Hindi
+    await user.click(screen.getByRole('link', { name: /mis reservas/i }));
+    expect(await screen.findByText('0 Total')).toBeInTheDocument();
+    expect(screen.getByText('0 Confirmadas')).toBeInTheDocument();
+    expect(screen.getByText('0 Canceladas')).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText(/language/i), 'hi');
+    expect(screen.getByText('0 कुल')).toBeInTheDocument();
+    expect(screen.getByText('0 पुष्ट')).toBeInTheDocument();
+    expect(screen.getByText('0 रद्द')).toBeInTheDocument();
+  });
 });
