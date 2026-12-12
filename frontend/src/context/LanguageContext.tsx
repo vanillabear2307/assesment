@@ -40,6 +40,9 @@ export interface Translations {
     badge: string;
     title: string;
     subtitle: string;
+    eventShownSingular: string;
+    eventsShownPlural: string;
+    seatsAvailableLabel: string;
     createEvent: string;
     searchPlaceholder: string;
     allCities: string;
@@ -67,6 +70,8 @@ export interface Translations {
     addSeats: string;
     cancelEvent: string;
     delete: string;
+    confirmCancelEvent: string;
+    confirmDeleteEvent: string;
   };
   bookings: {
     title: string;
@@ -83,6 +88,7 @@ export interface Translations {
     cancelling: string;
     bookingId: string;
     bookedOn: string;
+    confirmCancelBooking: string;
   };
 }
 
@@ -117,6 +123,9 @@ const DICTIONARIES: Record<Language, Translations> = {
       badge: 'Live Box Office',
       title: 'Upcoming Events',
       subtitle: 'Browse, filter by city or price, and book tickets with instant QR venue entry passes.',
+      eventShownSingular: 'event shown',
+      eventsShownPlural: 'events shown',
+      seatsAvailableLabel: 'seats available',
       createEvent: 'Create Event',
       searchPlaceholder: 'Search by name...',
       allCities: 'All Cities',
@@ -144,6 +153,8 @@ const DICTIONARIES: Record<Language, Translations> = {
       addSeats: 'Add Seats',
       cancelEvent: 'Cancel Event',
       delete: 'Delete',
+      confirmCancelEvent: 'Cancel this event? All confirmed bookings will be cancelled and refunded.',
+      confirmDeleteEvent: 'Permanently delete this event?',
     },
     bookings: {
       title: 'My Bookings',
@@ -160,6 +171,7 @@ const DICTIONARIES: Record<Language, Translations> = {
       cancelling: 'Cancelling...',
       bookingId: 'Booking ID:',
       bookedOn: 'Booked on',
+      confirmCancelBooking: 'Are you sure you want to cancel this booking?',
     },
   },
   hi: {
@@ -192,6 +204,9 @@ const DICTIONARIES: Record<Language, Translations> = {
       badge: 'लाइव बॉक्स ऑफिस',
       title: 'आगामी कार्यक्रम',
       subtitle: 'शहर या कीमत के अनुसार फ़िल्टर करें और तुरंत QR एंट्री पास के साथ टिकट बुक करें।',
+      eventShownSingular: 'कार्यक्रम दिखाया गया',
+      eventsShownPlural: 'कार्यक्रम दिखाए गए',
+      seatsAvailableLabel: 'सीटें उपलब्ध',
       createEvent: 'कार्यक्रम बनाएं',
       searchPlaceholder: 'नाम से खोजें...',
       allCities: 'सभी शहर',
@@ -228,6 +243,8 @@ const DICTIONARIES: Record<Language, Translations> = {
       addSeats: 'सीटें जोड़ें',
       cancelEvent: 'कार्यक्रम रद्द करें',
       delete: 'हटाएं',
+      confirmCancelEvent: 'क्या आप इस कार्यक्रम को रद्द करना चाहते हैं? सभी पुष्ट बुकिंग रद्द कर दी जाएंगी और रिफंड की जाएंगी।',
+      confirmDeleteEvent: 'क्या आप इस कार्यक्रम को स्थायी रूप से हटाना चाहते हैं?',
     },
     bookings: {
       title: 'मेरी बुकिंग',
@@ -244,6 +261,7 @@ const DICTIONARIES: Record<Language, Translations> = {
       cancelling: 'रद्द हो रहा है...',
       bookingId: 'बुकिंग आईडी:',
       bookedOn: 'बुक किया गया',
+      confirmCancelBooking: 'क्या आप वाकई इस बुकिंग को रद्द करना चाहते हैं?',
     },
   },
   es: {
@@ -276,6 +294,9 @@ const DICTIONARIES: Record<Language, Translations> = {
       badge: 'Taquilla en Vivo',
       title: 'Próximos Eventos',
       subtitle: 'Explora, filtra por ciudad o precio y reserva entradas con pases QR al instante.',
+      eventShownSingular: 'evento mostrado',
+      eventsShownPlural: 'eventos mostrados',
+      seatsAvailableLabel: 'asientos disponibles',
       createEvent: 'Crear Evento',
       searchPlaceholder: 'Buscar por nombre...',
       allCities: 'Todas las ciudades',
@@ -307,6 +328,8 @@ const DICTIONARIES: Record<Language, Translations> = {
       addSeats: 'Añadir Asientos',
       cancelEvent: 'Cancelar Evento',
       delete: 'Eliminar',
+      confirmCancelEvent: '¿Cancelar este evento? Todas las reservas confirmadas se cancelarán y reembolsarán.',
+      confirmDeleteEvent: '¿Eliminar permanentemente este evento?',
     },
     bookings: {
       title: 'Mis Reservas',
@@ -323,6 +346,7 @@ const DICTIONARIES: Record<Language, Translations> = {
       cancelling: 'Cancelando...',
       bookingId: 'ID de Reserva:',
       bookedOn: 'Reservado el',
+      confirmCancelBooking: '¿Seguro que deseas cancelar esta reserva?',
     },
   },
 };

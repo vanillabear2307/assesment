@@ -38,6 +38,9 @@ export function MyBookingsPage() {
   }, [loadBookings]);
 
   async function handleCancel(bookingId: string) {
+    if (!window.confirm(t.bookings.confirmCancelBooking)) {
+      return;
+    }
     setCancellingId(bookingId);
     setError(null);
     try {

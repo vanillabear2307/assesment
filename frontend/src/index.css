@@ -11,6 +11,10 @@
   body {
     font-family: var(--font-sans);
   }
+
+  .dark {
+    color-scheme: dark;
+  }
 }
 
 @keyframes modalPop {
