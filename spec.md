@@ -10,6 +10,7 @@ The repository is organized as a two-package workspace (`backend/` and `frontend
 
 ```text
 assesment/
+├── .github/workflows/ci.yml         # GitHub Actions CI (backend + Postgres 16 service, frontend)
 ├── docker-compose.yml               # PostgreSQL 16 (postgres:16-alpine) container on port 5432
 ├── docker/init-dbs.sql              # Creates event_booking_test alongside event_booking
 ├── .gitignore                       # Ignores node_modules, dist, coverage, *.tsbuildinfo, .env*
@@ -96,6 +97,11 @@ Validated at startup with Zod (process exits with code `1` on invalid config):
 - `getDatabaseUrl()` returns `getTestDatabaseUrl()` whenever `NODE_ENV === 'test'`.
 - `backend/src/db/migrate.ts --test` uses `getTestDatabaseUrl()`.
 - `backend/tests/helpers/test-db.ts` enforces `env.NODE_ENV === 'test'` and calls `getTestDatabaseUrl()` before running migrations (`setupTestDb`) or truncating tables (`resetTestDb`).
+
+### CI/CD (`.github/workflows/ci.yml`)
+Runs on `push` and `pull_request` to `main` with two parallel jobs:
+- **`backend`**: Spins up a `postgres:16-alpine` service container (`event_booking`), creates the isolated `event_booking_test` database (`TEST_DATABASE_URL !== DATABASE_URL`), and runs `npm --prefix backend ci`, `build`, `migrate:test`, and `test`.
+- **`frontend`**: Runs `npm --prefix frontend ci`, `test`, and `build`.
 
 ---
 

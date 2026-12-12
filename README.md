@@ -1,5 +1,7 @@
 # Event Ticket Booking System
 
+[![CI](https://github.com/vanillabear2307/assesment/actions/workflows/ci.yml/badge.svg)](https://github.com/vanillabear2307/assesment/actions/workflows/ci.yml)
+
 A full-stack **Event Ticket Booking System** built with **Node.js, TypeScript, Express, PostgreSQL, React, and Tailwind CSS** using strict **Red–Green–Refactor Test-Driven Development (TDD)**.
 
 ---
