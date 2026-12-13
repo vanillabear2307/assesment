@@ -19,7 +19,7 @@ A full-stack **Event Ticket Booking System** built with **Node.js, TypeScript, E
   - Historical `totalPrice` preservation and exact cent-level pricing calculations.
   - `GET /api/bookings/me` returning bookings with event status (`active` / `cancelled`) and any triggered refund details.
 - **React + Tailwind CSS SPA:**
-  - Split-screen Login/Register pages with automatic redirect on unauthenticated/expired sessions (`401`) and a localized **Demo Accounts** quick-fill box (`Admin`, `User Alice`, `User Charlie (Empty)`).
+  - Split-screen Login/Register pages with automatic redirect on unauthenticated/expired sessions (`401`).
   - **Dark / Light Theme** toggle (`ThemeContext`, `localStorage`-persisted with `color-scheme: dark` support) and **Multilingual i18n** switcher (`LanguageContext`: English, Hindi, and Spanish — translating UI copy, hero/summary pills, category pills, city dropdown labels with raw-name fallback, and locale-formatted card dates).
   - Upcoming Events dashboard with **City filter dropdown**, search/filter bar, category-themed event cards (`EventCard`), live Rupee (`₹`) booking total preview with quantity stepper, disabled states for sold-out/past events, and hidden Book button for admins.
   - My Bookings page displaying unique **Booking IDs**, cancellation & refund badges, scannable **Venue Entry QR Pass** modal (`EntryPassModal` via `qrcode.react`) for confirmed active bookings, and `window.confirm` confirmation prompts before cancelling a booking, cancelling an event, or deleting an event.
@@ -38,7 +38,7 @@ A full-stack **Event Ticket Booking System** built with **Node.js, TypeScript, E
 ## Screenshots
 
 ### Authentication (Login & Registration)
-| Login with Demo Quick-Fill | Registration |
+| Login | Registration |
 | :---: | :---: |
 | ![Login Page](Screenshots/01-login.png) | ![Register Page](Screenshots/02-register.png) |
 
@@ -75,11 +75,16 @@ This starts `event_booking_postgres` on `localhost:5432` with both `event_bookin
 ```bash
 cp backend/.env.example backend/.env
 ```
-Default seeded admin credentials (configurable in `backend/.env`):
-- **Email:** `admin@example.com`
-- **Password:** `AdminPassword123!`
+#### Seeded Demo Accounts
+Credentials below are provisioned via `npm --prefix backend run seed` (admin) and `npm --prefix backend run seed:demo` (full demo dataset), and are configurable in `backend/.env`:
 
-> **Note for Reviewers:** Admin accounts (`admin@example.com`) are intentionally **forbidden from booking tickets (`403 Forbidden`)** and do not see a **Book** button in the UI. To test ticket booking, QR entry passes, and booking cancellation, register a new standard user or use a standard user via the **Demo Accounts** quick-fill box on the Login page (`alice@example.com` / `charlie@example.com` with `UserPassword123!`).
+| Role | Email | Password | Notes |
+| :--- | :--- | :--- | :--- |
+| **Admin** | `admin@example.com` | `AdminPassword123!` | Event CRUD, add seats, cancel & refund events (`403` on ticket booking) |
+| **User (Alice)** | `alice@example.com` | `UserPassword123!` | Standard user with seeded bookings & refund history (`seed:demo`) |
+| **User (Charlie)** | `charlie@example.com` | `UserPassword123!` | Standard user with empty bookings state (`seed:demo`) |
+
+> **Note for Reviewers:** Admin accounts (`admin@example.com`) are intentionally **forbidden from booking tickets (`403 Forbidden`)** and do not see a **Book** button in the UI. To test ticket booking, QR entry passes, and booking cancellation, register a new standard user or sign in with one of the seeded standard user accounts above.
 
 ### 4. Install Dependencies, Migrate, and Seed
 ```bash

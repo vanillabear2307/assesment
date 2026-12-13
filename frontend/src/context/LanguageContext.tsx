@@ -35,10 +35,6 @@ export interface Translations {
     email: string;
     password: string;
     minChars: string;
-    demoTitle: string;
-    demoAdmin: string;
-    demoAlice: string;
-    demoCharlie: string;
   };
   events: {
     badge: string;
@@ -123,10 +119,6 @@ const DICTIONARIES: Record<Language, Translations> = {
       email: 'Email',
       password: 'Password',
       minChars: 'Minimum 8 characters.',
-      demoTitle: 'Demo Accounts (Quick Fill)',
-      demoAdmin: 'Demo Admin',
-      demoAlice: 'User Alice',
-      demoCharlie: 'User Charlie (Empty)',
     },
     events: {
       badge: 'Live Box Office',
@@ -214,10 +206,6 @@ const DICTIONARIES: Record<Language, Translations> = {
       email: 'ईमेल',
       password: 'पासवर्ड',
       minChars: 'कम से कम 8 अक्षर।',
-      demoTitle: 'डेमो खाते (त्वरित भरें)',
-      demoAdmin: 'डेमो एडमिन',
-      demoAlice: 'उपयोगकर्ता एलिस',
-      demoCharlie: 'उपयोगकर्ता चार्ली (खाली)',
     },
     events: {
       badge: 'लाइव बॉक्स ऑफिस',
@@ -314,10 +302,6 @@ const DICTIONARIES: Record<Language, Translations> = {
       email: 'Correo electrónico',
       password: 'Contraseña',
       minChars: 'Mínimo 8 caracteres.',
-      demoTitle: 'Cuentas Demo (Relleno rápido)',
-      demoAdmin: 'Admin Demo',
-      demoAlice: 'Usuario Alice',
-      demoCharlie: 'Usuario Charlie (Vacío)',
     },
     events: {
       badge: 'Taquilla en Vivo',
