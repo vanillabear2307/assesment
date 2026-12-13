@@ -448,4 +448,150 @@ describe('Events Dashboard, Search, Booking Preview, and Role-Based Admin UI', (
     expect(within(secondaryFilterRow).getByPlaceholderText(/min/i)).toBeInTheDocument();
     expect(within(secondaryFilterRow).getByPlaceholderText(/max/i)).toBeInTheDocument();
   });
+
+  it('displays server 400 validation error when searching with an invalid price or date range', async () => {
+    const user = userEvent.setup();
+    seedSession('user');
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => [] })
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 400,
+        json: async () => ({ error: 'minPrice cannot be greater than maxPrice' }),
+      });
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    await screen.findByRole('heading', { name: /upcoming events/i });
+
+    await user.type(screen.getByPlaceholderText(/min/i), '500');
+    await user.type(screen.getByPlaceholderText(/max/i), '100');
+    await user.click(screen.getByRole('button', { name: /search/i }));
+
+    expect(
+      await screen.findByText(/minPrice cannot be greater than maxPrice/i),
+    ).toBeInTheDocument();
+  });
+
+  it('preserves typed venue filter when selecting a city from the dropdown', async () => {
+    const user = userEvent.setup();
+    seedSession('user');
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => [
+          {
+            id: 'e1',
+            eventCode: 'MUM-1',
+            name: 'Rock Night',
+            venue: 'City Arena, Mumbai',
+            category: 'concert',
+            eventDate: futureDate,
+            ticketPrice: 40,
+            seatsAvailable: 10,
+            status: 'active',
+          },
+        ],
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => [],
+      });
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    await screen.findByText('Rock Night');
+
+    const venueInput = screen.getByPlaceholderText(/venue/i);
+    await user.type(venueInput, 'Arena');
+
+    const citySelect = screen.getByLabelText(/filter by city/i);
+    await user.selectOptions(citySelect, 'Mumbai');
+
+    expect(venueInput).toHaveValue('Arena');
+    expect(fetchMock).toHaveBeenLastCalledWith(
+      expect.stringMatching(/\/api\/events\/search\?.*venue=Arena.*city=Mumbai|\/api\/events\/search\?.*city=Mumbai.*venue=Arena/),
+      expect.any(Object),
+    );
+  });
+
+  it('updates city dropdown options when an admin creates an event in a new city while a filter is active', async () => {
+    const user = userEvent.setup();
+    seedSession('admin');
+
+    const delhiEvent = {
+      id: 'e-del',
+      eventCode: 'DEL-1',
+      name: 'Delhi Rock Night',
+      venue: 'JN Stadium, Delhi',
+      category: 'concert',
+      eventDate: futureDate,
+      ticketPrice: 500,
+      seatsAvailable: 20,
+      status: 'active',
+    };
+    const jaipurEvent = {
+      id: 'e-jai',
+      eventCode: 'JAI-1',
+      name: 'Jaipur Folk Fest',
+      venue: 'Pink City Hall, Jaipur',
+      category: 'concert',
+      eventDate: futureDate,
+      ticketPrice: 300,
+      seatsAvailable: 40,
+      status: 'active',
+    };
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => [delhiEvent] })
+      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => [delhiEvent] })
+      .mockResolvedValueOnce({ ok: true, status: 201, json: async () => jaipurEvent })
+      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => [delhiEvent] });
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    await screen.findByText('Delhi Rock Night');
+
+    const citySelect = screen.getByLabelText(/filter by city/i);
+    await user.selectOptions(citySelect, 'Delhi');
+
+    await user.click(screen.getByRole('button', { name: /create event/i }));
+    const dialog = await screen.findByRole('dialog');
+
+    await user.type(within(dialog).getByLabelText(/event code/i), 'JAI-1');
+    await user.type(within(dialog).getByLabelText(/event name/i), 'Jaipur Folk Fest');
+    await user.type(within(dialog).getByLabelText(/venue/i), 'Pink City Hall, Jaipur');
+    const dateInput = within(dialog).getByLabelText(/date/i);
+    await user.type(dateInput, '2027-06-15T18:30');
+    await user.click(within(dialog).getByRole('button', { name: /create event/i }));
+
+    expect(
+      await within(citySelect).findByRole('option', { name: 'Jaipur' }),
+    ).toBeInTheDocument();
+  });
 });

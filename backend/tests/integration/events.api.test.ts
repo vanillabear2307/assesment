@@ -300,6 +300,49 @@ describe('Events API (/api/events)', () => {
       expect(res.body).toHaveLength(1);
       expect(res.body[0].id).toBe(match.id);
     });
+
+    it('includes events happening later on the same day when endDate is a date-only string', async () => {
+      const user = await createTestUser({ role: 'user' });
+      const targetDate = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000)
+        .toISOString()
+        .slice(0, 10);
+
+      const eveningEvent = await insertEventRow({
+        eventCode: 'SAME-DAY-EVENING',
+        name: 'Evening Gala',
+        venue: 'City Hall, Mumbai',
+        category: 'concert',
+        eventDate: `${targetDate}T18:30:00.000Z`,
+        ticketPrice: 100,
+      });
+
+      const res = await request(app)
+        .get('/api/events/search')
+        .query({ endDate: targetDate })
+        .set('Authorization', `Bearer ${user.token}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body).toHaveLength(1);
+      expect(res.body[0].id).toBe(eveningEvent.id);
+    });
+
+    it('rejects search when minPrice > maxPrice or startDate > endDate with 400 Bad Request', async () => {
+      const user = await createTestUser({ role: 'user' });
+
+      const badPriceRes = await request(app)
+        .get('/api/events/search')
+        .query({ minPrice: '500', maxPrice: '100' })
+        .set('Authorization', `Bearer ${user.token}`);
+
+      expect(badPriceRes.status).toBe(400);
+
+      const badDateRes = await request(app)
+        .get('/api/events/search')
+        .query({ startDate: '2027-06-20', endDate: '2027-06-10' })
+        .set('Authorization', `Bearer ${user.token}`);
+
+      expect(badDateRes.status).toBe(400);
+    });
   });
 
   describe('PUT /api/events/:id (Admin)', () => {
