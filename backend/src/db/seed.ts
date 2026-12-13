@@ -2,22 +2,46 @@ import bcrypt from 'bcrypt';
 import { closePool, pool } from '../config/db.js';
 import { env } from '../config/env.js';
 
-async function seedAdmin(): Promise<void> {
-  const passwordHash = await bcrypt.hash(env.ADMIN_PASSWORD, 10);
+async function seedUsers(): Promise<void> {
+  const adminPasswordHash = await bcrypt.hash(env.ADMIN_PASSWORD, 10);
+  const demoUserPasswordHash = await bcrypt.hash('UserPassword123!', 10);
 
-  await pool.query(
-    `
-      INSERT INTO users (name, email, password_hash, role)
-      VALUES ($1, $2, $3, 'admin')
-      ON CONFLICT (email) DO NOTHING;
-    `,
-    [env.ADMIN_NAME, env.ADMIN_EMAIL.toLowerCase(), passwordHash],
-  );
+  const accounts: Array<{ name: string; email: string; passwordHash: string; role: 'admin' | 'user' }> = [
+    {
+      name: env.ADMIN_NAME,
+      email: env.ADMIN_EMAIL.toLowerCase(),
+      passwordHash: adminPasswordHash,
+      role: 'admin',
+    },
+    {
+      name: 'Alice',
+      email: 'alice@example.com',
+      passwordHash: demoUserPasswordHash,
+      role: 'user',
+    },
+    {
+      name: 'Charlie',
+      email: 'charlie@example.com',
+      passwordHash: demoUserPasswordHash,
+      role: 'user',
+    },
+  ];
 
-  console.log(`Seeded admin account: ${env.ADMIN_EMAIL.toLowerCase()}`);
+  for (const account of accounts) {
+    await pool.query(
+      `
+        INSERT INTO users (name, email, password_hash, role)
+        VALUES ($1, $2, $3, $4)
+        ON CONFLICT (email) DO NOTHING;
+      `,
+      [account.name, account.email, account.passwordHash, account.role],
+    );
+  }
+
+  console.log(`Seeded accounts: ${accounts.map((a) => a.email).join(', ')}`);
 }
 
-seedAdmin()
+seedUsers()
   .then(async () => {
     await closePool();
     process.exit(0);

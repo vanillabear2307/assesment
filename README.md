@@ -76,13 +76,13 @@ This starts `event_booking_postgres` on `localhost:5432` with both `event_bookin
 cp backend/.env.example backend/.env
 ```
 #### Seeded Demo Accounts
-Credentials below are provisioned via `npm --prefix backend run seed` (admin) and `npm --prefix backend run seed:demo` (full demo dataset), and are configurable in `backend/.env`:
+All three accounts below are provisioned locally via `npm --prefix backend run seed` (admin credentials are configurable in `backend/.env`):
 
 | Role | Email | Password | Notes |
 | :--- | :--- | :--- | :--- |
 | **Admin** | `admin@example.com` | `AdminPassword123!` | Event CRUD, add seats, cancel & refund events (`403` on ticket booking) |
-| **User (Alice)** | `alice@example.com` | `UserPassword123!` | Standard user with seeded bookings & refund history (`seed:demo`) |
-| **User (Charlie)** | `charlie@example.com` | `UserPassword123!` | Standard user with empty bookings state (`seed:demo`) |
+| **User (Alice)** | `alice@example.com` | `UserPassword123!` | Standard user (pre-seeded sample bookings & refund history on the live demo / via `seed:demo`; locally, book any event after creating one) |
+| **User (Charlie)** | `charlie@example.com` | `UserPassword123!` | Standard user with an empty bookings state |
 
 > **Note for Reviewers:** Admin accounts (`admin@example.com`) are intentionally **forbidden from booking tickets (`403 Forbidden`)** and do not see a **Book** button in the UI. To test ticket booking, QR entry passes, and booking cancellation, register a new standard user or sign in with one of the seeded standard user accounts above.
 
