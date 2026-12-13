@@ -32,15 +32,43 @@ export const updateEventSchema = z
     message: 'At least one updatable field must be provided',
   });
 
-export const searchEventsQuerySchema = z.object({
-  name: z.string().trim().min(1).optional(),
-  venue: z.string().trim().min(1).optional(),
-  category: z.string().trim().min(1).optional(),
-  startDate: isoDateString.optional(),
-  endDate: isoDateString.optional(),
-  minPrice: z.coerce.number().min(0).optional(),
-  maxPrice: z.coerce.number().min(0).optional(),
-});
+const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
+export function normalizeEndDate(value: string): string {
+  return DATE_ONLY_REGEX.test(value) ? `${value}T23:59:59.999Z` : value;
+}
+
+export const searchEventsQuerySchema = z
+  .object({
+    name: z.string().trim().min(1).optional(),
+    venue: z.string().trim().min(1).optional(),
+    city: z.string().trim().min(1).optional(),
+    category: z.string().trim().min(1).optional(),
+    startDate: isoDateString.optional(),
+    endDate: isoDateString.optional(),
+    minPrice: z.coerce.number().min(0).optional(),
+    maxPrice: z.coerce.number().min(0).optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.minPrice !== undefined && data.maxPrice !== undefined && data.minPrice > data.maxPrice) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['minPrice'],
+        message: 'minPrice cannot be greater than maxPrice',
+      });
+    }
+    if (
+      data.startDate !== undefined &&
+      data.endDate !== undefined &&
+      Date.parse(data.startDate) > Date.parse(normalizeEndDate(data.endDate))
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['startDate'],
+        message: 'startDate cannot be after endDate',
+      });
+    }
+  });
 
 export const addSeatsSchema = z.object({
   seats: z.number().int('Seats must be a whole number').min(1, 'Seats must be at least 1'),

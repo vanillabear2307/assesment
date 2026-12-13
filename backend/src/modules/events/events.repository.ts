@@ -1,6 +1,11 @@
 import type { PoolClient } from 'pg';
 import { pool } from '../../config/db.js';
-import type { CreateEventInput, SearchEventsQuery, UpdateEventInput } from './events.schema.js';
+import {
+  normalizeEndDate,
+  type CreateEventInput,
+  type SearchEventsQuery,
+  type UpdateEventInput,
+} from './events.schema.js';
 
 export type EventStatus = 'active' | 'cancelled';
 
@@ -92,6 +97,10 @@ export async function searchUpcomingActiveEvents(filters: SearchEventsQuery): Pr
     values.push(`%${filters.venue}%`);
     conditions.push(`venue ILIKE $${values.length}`);
   }
+  if (filters.city) {
+    values.push(`%${filters.city}%`);
+    conditions.push(`venue ILIKE $${values.length}`);
+  }
   if (filters.category) {
     values.push(`%${filters.category}%`);
     conditions.push(`category ILIKE $${values.length}`);
@@ -101,7 +110,7 @@ export async function searchUpcomingActiveEvents(filters: SearchEventsQuery): Pr
     conditions.push(`event_date >= $${values.length}`);
   }
   if (filters.endDate) {
-    values.push(filters.endDate);
+    values.push(normalizeEndDate(filters.endDate));
     conditions.push(`event_date <= $${values.length}`);
   }
   if (filters.minPrice !== undefined) {

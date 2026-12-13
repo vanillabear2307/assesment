@@ -59,6 +59,7 @@ export interface UserBooking {
 export interface SearchEventParams {
   name?: string;
   venue?: string;
+  city?: string;
   category?: string;
   startDate?: string;
   endDate?: string;

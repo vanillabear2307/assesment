@@ -107,13 +107,13 @@ The Vite dev server proxies `/api/*` requests to `http://localhost:4000`.
 ## Running Tests & Builds
 
 ```bash
-# Backend unit, integration, and PostgreSQL concurrency tests (62 tests)
+# Backend unit, integration, and PostgreSQL concurrency tests (64 tests)
 npm --prefix backend test
 
 # Backend TypeScript build
 npm --prefix backend run build
 
-# Frontend component & integration tests (24 tests)
+# Frontend component & integration tests (27 tests)
 npm --prefix frontend test
 
 # Frontend TypeScript & Vite production build
@@ -126,38 +126,37 @@ npm --prefix frontend run build
 
 ## Test Report
 
-All **86 automated tests** (62 backend + 24 frontend) and both production builds pass:
+All **91 automated tests** (64 backend + 27 frontend) and both production builds:
 
 ### Backend (`npm --prefix backend run build` & `npm --prefix backend test`)
 ```text
- ✓ tests/integration/events.api.test.ts (18 tests) 2464ms
- ✓ tests/integration/bookings.api.test.ts (14 tests) 2017ms
- ✓ tests/integration/auth.api.test.ts (9 tests) 1235ms
- ✓ tests/integration/bookings.concurrency.test.ts (1 test) 290ms
- ✓ tests/integration/health.test.ts (2 tests) 193ms
- ✓ tests/unit/auth.middleware.test.ts (7 tests) 59ms
- ✓ tests/unit/deployment.config.test.ts (9 tests) 39ms
- ✓ tests/unit/bookings.pricing.test.ts (2 tests) 5ms
+ ✓ tests/integration/events.api.test.ts (20 tests)
+ ✓ tests/integration/bookings.api.test.ts (14 tests)
+ ✓ tests/integration/auth.api.test.ts (9 tests)
+ ✓ tests/integration/bookings.concurrency.test.ts (1 test)
+ ✓ tests/integration/health.test.ts (2 tests)
+ ✓ tests/unit/auth.middleware.test.ts (7 tests)
+ ✓ tests/unit/deployment.config.test.ts (9 tests)
+ ✓ tests/unit/bookings.pricing.test.ts (2 tests)
 
  Test Files  8 passed (8)
-      Tests  62 passed (62)
-   Duration  11.18s
+      Tests  64 passed (64)
 ```
 
 ### Frontend (`npm --prefix frontend test` & `npm --prefix frontend run build`)
 ```text
- ✓ src/__tests__/api-client.test.ts (4 tests) 9ms
- ✓ src/__tests__/my-bookings.test.tsx (2 tests) 472ms
- ✓ src/__tests__/theme-and-language.test.tsx (5 tests) 1251ms
- ✓ src/__tests__/events-and-booking.test.tsx (8 tests) 1272ms
- ✓ src/__tests__/auth.test.tsx (5 tests) 2341ms
+ ✓ src/__tests__/api-client.test.ts (4 tests) 8ms
+ ✓ src/__tests__/my-bookings.test.tsx (2 tests) 453ms
+ ✓ src/__tests__/theme-and-language.test.tsx (5 tests) 1281ms
+ ✓ src/__tests__/auth.test.tsx (5 tests) 2247ms
+ ✓ src/__tests__/events-and-booking.test.tsx (11 tests) 3087ms
 
  Test Files  5 passed (5)
-      Tests  24 passed (24)
-   Start at  23:41:01
-   Duration  5.49s
+      Tests  27 passed (27)
+   Start at  20:00:07
+   Duration  7.19s
 ```
-`tsc -b && vite build` — built `58` modules cleanly (`dist/assets/index-DsUaFefW.js`, `363.63 kB`).
+`tsc -b && vite build` — built `59` modules cleanly (`dist/assets/index-r5mErAAy.js`, `366.49 kB`).
 
 ---
 

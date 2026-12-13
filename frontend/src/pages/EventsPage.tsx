@@ -28,8 +28,8 @@ const DEFAULT_CITIES = [
   'Pune',
 ];
 
-function extractCities(events: EventItem[]): string[] {
-  const citySet = new Set<string>(DEFAULT_CITIES);
+function mergeCities(existingCities: string[], events: EventItem[]): string[] {
+  const citySet = new Set<string>(existingCities);
   for (const event of events) {
     const parts = event.venue.split(',');
     if (parts.length > 1) {
@@ -40,6 +40,27 @@ function extractCities(events: EventItem[]): string[] {
     }
   }
   return Array.from(citySet).sort((a, b) => a.localeCompare(b));
+}
+
+function buildSearchParams(nextFilters: SearchEventParams, city: string): SearchEventParams | null {
+  const params: SearchEventParams = {};
+  for (const [key, value] of Object.entries(nextFilters)) {
+    const trimmed = value?.trim();
+    if (trimmed) {
+      params[key as keyof SearchEventParams] = trimmed;
+    }
+  }
+
+  const trimmedCity = city.trim();
+  if (trimmedCity) {
+    if (params.venue) {
+      params.city = trimmedCity;
+    } else {
+      params.venue = trimmedCity;
+    }
+  }
+
+  return Object.keys(params).length > 0 ? params : null;
 }
 
 const emptyFilters: SearchEventParams = {
@@ -76,9 +97,9 @@ export function EventsPage() {
     try {
       const data = searchParams ? await api.searchEvents(searchParams) : await api.listEvents();
       setEvents(data);
-      if (!searchParams) {
-        setAvailableCities(extractCities(data));
-      }
+      setAvailableCities((prev) =>
+        searchParams ? mergeCities(prev, data) : mergeCities(DEFAULT_CITIES, data),
+      );
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Failed to load events.');
     } finally {
@@ -92,16 +113,12 @@ export function EventsPage() {
 
   function handleSearchSubmit(e: FormEvent) {
     e.preventDefault();
-    const hasAnyFilter = Object.values(filters).some((v) => v && v.trim() !== '');
-    setActiveFilters(hasAnyFilter ? { ...filters } : null);
+    setActiveFilters(buildSearchParams(filters, selectedCity));
   }
 
   function handleCityChange(city: string) {
     setSelectedCity(city);
-    const nextFilters: SearchEventParams = { ...filters, venue: city };
-    setFilters(nextFilters);
-    const hasAnyFilter = Object.values(nextFilters).some((v) => v && v.trim() !== '');
-    setActiveFilters(hasAnyFilter ? nextFilters : null);
+    setActiveFilters(buildSearchParams(filters, city));
   }
 
   function handleResetFilters() {
@@ -243,13 +260,7 @@ export function EventsPage() {
               type="text"
               placeholder={t.events.venuePlaceholder}
               value={filters.venue ?? ''}
-              onChange={(e) => {
-                const val = e.target.value;
-                setFilters((f) => ({ ...f, venue: val }));
-                if (!availableCities.includes(val)) {
-                  setSelectedCity('');
-                }
-              }}
+              onChange={(e) => setFilters((f) => ({ ...f, venue: e.target.value }))}
               className="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 transition-all"
             />
 
@@ -412,7 +423,10 @@ export function EventsPage() {
       {creatingEvent && (
         <EventFormModal
           onClose={() => setCreatingEvent(false)}
-          onSuccess={async () => {
+          onSuccess={async (savedEvent) => {
+            if (savedEvent) {
+              setAvailableCities((prev) => mergeCities(prev, [savedEvent]));
+            }
             setBanner('Event created successfully.');
             await fetchEvents(activeFilters);
           }}
@@ -423,7 +437,10 @@ export function EventsPage() {
         <EventFormModal
           event={editingEvent}
           onClose={() => setEditingEvent(null)}
-          onSuccess={async () => {
+          onSuccess={async (savedEvent) => {
+            if (savedEvent) {
+              setAvailableCities((prev) => mergeCities(prev, [savedEvent]));
+            }
             setBanner('Event updated successfully.');
             await fetchEvents(activeFilters);
           }}

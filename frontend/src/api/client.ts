@@ -62,13 +62,21 @@ async function requestJson<T>(
     headers,
   });
 
-  const data = (await response.json().catch(() => ({}))) as { error?: string };
+  const data = (await response.json().catch(() => ({}))) as {
+    error?: string;
+    details?: Array<{ path?: string; message?: string }>;
+  };
 
   if (!response.ok) {
     if (response.status === 401 && requiresAuth && onUnauthorized) {
       onUnauthorized();
     }
-    throw new ApiError(response.status, data.error ?? 'Request failed');
+    const detailMessage = data.details?.[0]?.message;
+    const message =
+      detailMessage && data.error === 'Validation failed'
+        ? detailMessage
+        : (data.error ?? 'Request failed');
+    throw new ApiError(response.status, message);
   }
 
   return data as T;

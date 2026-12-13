@@ -6,7 +6,7 @@ import { AlertCircleIcon, XIcon } from './Icons';
 interface EventFormModalProps {
   event?: EventItem | null;
   onClose: () => void;
-  onSuccess: () => Promise<void> | void;
+  onSuccess: (savedEvent?: EventItem) => Promise<void> | void;
 }
 
 function toDateTimeLocalValue(iso?: string): string {
@@ -38,8 +38,9 @@ export function EventFormModal({ event, onClose, onSuccess }: EventFormModalProp
 
     try {
       const isoDate = new Date(eventDate).toISOString();
+      let saved: EventItem;
       if (isEditing && event) {
-        await api.updateEvent(event.id, {
+        saved = await api.updateEvent(event.id, {
           eventCode: eventCode.trim(),
           name: name.trim(),
           venue: venue.trim(),
@@ -48,7 +49,7 @@ export function EventFormModal({ event, onClose, onSuccess }: EventFormModalProp
           ticketPrice: Number(ticketPrice),
         });
       } else {
-        await api.createEvent({
+        saved = await api.createEvent({
           eventCode: eventCode.trim(),
           name: name.trim(),
           venue: venue.trim(),
@@ -58,7 +59,7 @@ export function EventFormModal({ event, onClose, onSuccess }: EventFormModalProp
           seatsAvailable: Number(seatsAvailable),
         });
       }
-      await onSuccess();
+      await onSuccess(saved);
       onClose();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Failed to save event.');
